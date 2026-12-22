@@ -99,6 +99,36 @@
                 "name": "WordPress",
                 "icon": "devicon-wordpress-plain",
                 "color": "#21759B"
+            },
+            {
+                "key": "ts",
+                "name": "TypeScript",
+                "icon": "devicon-typescript-plain",
+                "color": "#3178C6"
+            },
+            {
+                "key": "react",
+                "name": "React",
+                "icon": "devicon-react-original",
+                "color": "#61DAFB"
+            },
+            {
+                "key": "tailwind",
+                "name": "Tailwind CSS",
+                "icon": "devicon-tailwindcss-original",
+                "color": "#38BDF8"
+            },
+            {
+                "key": "tanstack",
+                "name": "TanStack Router",
+                "icon": "",
+                "color": "#FF4154"
+            },
+            {
+                "key": "svelte",
+                "name": "SvelteKit",
+                "icon": "devicon-svelte-plain",
+                "color": "#FF3E00"
             }
         ]
     },
@@ -234,6 +264,12 @@
                 "name": "MongoDB",
                 "icon": "devicon-mongodb-plain",
                 "color": "#47A248"
+            },
+            {
+                "key": "redis",
+                "name": "Redis",
+                "icon": "devicon-redis-plain",
+                "color": "#DC382D"
             }
         ]
     },

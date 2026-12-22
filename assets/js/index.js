@@ -5,12 +5,16 @@ import Skills from './skills.js'
 import Sections from './sections.js'
 import Github from './github.js'
 import Animations from './animations.js'
+import Terrain from './terrain.js'
+import Previews from './previews.js'
+import ReviewsNav from './reviews-nav.js'
+import Voxels from './voxels.js'
+import Repos from './repos.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
-const customersReviewsContainer = document.querySelector('.customers-reviews .reviews')
-
-let customersReviews
+let skillsApi = null
+const reviewsStage = document.querySelector('[data-reviews-stage]')
 
 const projectsContainer = document.querySelector('[data-projects]')
 const servicesContainer = document.querySelector('[data-services]')
@@ -38,6 +42,9 @@ const techsPromise = skillsPromise.then(Sections.techLookup).catch(() => new Map
 projectsPromise.catch(() => {})
 skillsPromise.catch(() => {})
 
+Terrain.mountTerrain(document.querySelector('[data-terrain]'))
+Voxels.mount(document.querySelectorAll('canvas.voxel'))
+
 document.querySelectorAll('[data-current-year]').forEach(element => {
     element.textContent = new Date().getFullYear()
 })
@@ -50,7 +57,7 @@ window.addEventListener('load', async () => {
 
             const [categories, projects] = await Promise.all([skillsPromise, projectsPromise.catch(() => [])])
 
-            await Skills.setupSkills(skillsSection, categories, projects)
+            skillsApi = await Skills.setupSkills(skillsSection, categories, projects)
 
             if(statsContainer) Skills.renderStats(statsContainer, categories, projects)
 
@@ -62,72 +69,17 @@ window.addEventListener('load', async () => {
     }
 
     // Seções que mudam a altura da página renderizam juntas; as animações de scroll vêm depois
-    await Promise.all([renderServices(), renderProjects(), renderProcess()])
+    await Promise.all([renderServices(), renderProjects(), renderProcess(), renderReviews()])
 
     Animations.hero(document.querySelector('#header'))
     Animations.projects(projectsContainer)
     Animations.process(processSection)
+    Animations.reviews(reviewsStage)
+    ReviewsNav.mount(reviewsStage)
     Animations.reveal(document.querySelectorAll('[data-reveal]'))
 
     renderRepos()
 
-    if(customersReviewsContainer){
-
-        try {
-            
-            customersReviews = Utils.shuffle(await (await fetch(`${Config.urlBase}/assets/json/customers_reviews.json`)).json()).filter(customerReview => customerReview.status)
-
-            const viewLocale = 'components/reviews/review'
-            const customersReviewsView = await Promise.all(customersReviews.slice(0, 2).map(async (customerReview) => {
-        
-                return Utils.toHTML(await View.render(`${viewLocale}`, {
-                    stars: (await View.render(`${viewLocale}/stars/star`)).repeat(customerReview.stars),
-                    starsCount: customerReview.stars,
-                    message: customerReview.message,
-                    avatar: customerReview.avatar,
-                    name: customerReview.name,
-                    service: customerReview.service,
-                }))
-                
-            }))
-        
-            customersReviewsContainer.innerHTML = null
-        
-            customersReviewsView.forEach((customerReview) => {
-
-                customersReviewsContainer.appendChild(customerReview)
-                
-                const message = customerReview.querySelector('.message')
-                const seeMore = message.querySelector('.see-more')
-
-                const styles = getComputedStyle(message)
-                const minHeight = styles.getPropertyValue('min-height').replace(/\D/g, '')
-                
-                if(message.clientHeight <= minHeight){
-
-                    seeMore.remove()
-                    return
-
-                }
-
-                message.style.maxHeight = `${message.clientHeight}px`
-                message.style.height = `0%`
-
-                seeMore.addEventListener('click', () => {
-
-                    message.classList.toggle('see-more')
-
-                })
-        
-            })
-
-        } catch (error) {
-            console.error('Error loading customers reviews:', error)
-            customersReviewsContainer.innerHTML = '<p class="error">Failed to load customers reviews. Please try again later.</p>'
-        }
-    
-    }
-    
     Animations.refresh()
 
     if(menusHamburgueres.length > 0){
@@ -226,6 +178,20 @@ async function renderProjects() {
 
         await Sections.renderProjects(projectsContainer, projects, techs)
 
+        Previews.mount(projectsContainer)
+        Voxels.mount(projectsContainer.querySelectorAll('canvas.voxel'))
+
+        // Clique numa tech do projeto leva pro overview dessa stack
+        projectsContainer.addEventListener('click', (event) => {
+
+            const tech = event.target.closest('.tech[data-tech]')
+
+            if(!tech || !skillsApi?.showTech(tech.dataset.tech)) return
+
+            skillsSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+        })
+
     } catch (error) {
         console.error('Error loading projects:', error)
         projectsContainer.classList.add('loaded')
@@ -264,15 +230,32 @@ async function renderProcess() {
 
 }
 
+/**
+ * github.json (gerado pela Action, com commits) + números ao vivo da API (estrelas, forks,
+ * último push), reordenado na hora. Se faltar um dos dois, usa o que tiver.
+ */
+async function loadRepos() {
+
+    const [saved, live] = await Promise.all([
+        fetchJSON('github').then(data => data.repos || []).catch(() => []),
+        Github.getRepos().catch(() => null),
+    ])
+
+    if(live) return Github.mergeLive(saved, live)
+    if(saved.length) return saved
+
+    throw new Error('Sem dados do GitHub')
+
+}
+
 async function renderRepos() {
 
     if(!reposContainer) return
 
     try {
 
-        await Sections.renderRepos(reposContainer, await Github.getRepos())
+        await Repos.mount(reposContainer, await loadRepos())
 
-        Animations.reveal(reposContainer.querySelectorAll('[data-reveal]'))
         Animations.refresh()
 
     } catch (error) {
@@ -307,3 +290,25 @@ new Set(menuLinks.map(link => link.getAttribute('href')))
         const section = document.querySelector(hash)
         if(section) sectionObserver.observe(section)
     })
+
+async function renderReviews() {
+
+    if(!reviewsStage) return
+
+    const track = reviewsStage.querySelector('[data-reviews]')
+
+    try {
+
+        // Todas as avaliações ativas, numa ordem nova a cada carregamento
+        const reviews = Utils.shuffle((await fetchJSON('customers_reviews')).filter(review => review.status))
+
+        await Sections.renderReviews(track, reviews)
+
+        reviewsStage.querySelector('[data-reviews-total]').textContent = String(reviews.length).padStart(2, '0')
+
+    } catch (error) {
+        console.error('Error loading customers reviews:', error)
+        track.innerHTML = '<p class="error">Não deu pra carregar as avaliações agora. Tenta de novo daqui a pouco.</p>'
+    }
+
+}

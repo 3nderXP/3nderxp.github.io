@@ -1,0 +1,47 @@
+name: Dados do GitHub
+
+# Atualiza assets/json/github.json (repos ordenados: fixados no perfil + relevância por
+# estrelas, forks, commits e atividade) com scripts/github-data.py.
+on:
+  push:
+    branches: [master]
+    paths:
+      - assets/json/projects.json
+      - scripts/github-data.py
+  schedule:
+    # Toda segunda, 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: portfolio-data
+  cancel-in-progress: false
+
+jobs:
+  github-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerar github.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/github-data.py
+
+      - name: Commitar
+        run: |
+          git add assets/json/github.json
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(github): atualiza repositórios em destaque"
+          git pull --rebase
+          git push

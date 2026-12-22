@@ -1,0 +1,53 @@
+name: Prints dos projetos
+
+# Gera/atualiza os prints dos projetos que têm "site" no assets/json/projects.json
+# (scripts/snapshots.sh) e commita o resultado no próprio branch.
+on:
+  push:
+    branches: [master]
+    paths:
+      - assets/json/projects.json
+      - scripts/snapshots.sh
+  schedule:
+    # Todo dia 1º, 06:00 UTC: mantém os prints parecidos com os sites atuais
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Mesmo grupo da Action do GitHub: uma espera a outra, sem push brigando
+concurrency:
+  group: portfolio-data
+  cancel-in-progress: false
+
+jobs:
+  snapshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: browser-actions/setup-firefox@v1
+
+      - name: Instalar ImageMagick e fontes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick fonts-noto-core fonts-noto-color-emoji
+
+      - name: Gerar prints
+        run: ./scripts/snapshots.sh
+
+      - name: Commitar prints
+        run: |
+          git add assets/img/projects/live assets/json/projects.json
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(projects): atualiza prints dos sites"
+          git pull --rebase
+          git push

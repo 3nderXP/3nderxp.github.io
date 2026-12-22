@@ -115,6 +115,9 @@ const setupSkills = async (section, categories, projects) => {
     const views = new Map(categories.map((category, index) => [category.id, overviews[index]]))
     let current = null
 
+    // Aberto por fora (clique numa tech dos projetos): ignora hover até o mouse mexer de verdade
+    let locked = false
+
     const show = (id) => {
 
         if(current === id) return
@@ -137,6 +140,8 @@ const setupSkills = async (section, categories, projects) => {
 
     const showFromEvent = (event) => {
 
+        if(locked && event.type === 'mouseover') return
+
         const skill = event.target.closest('.skill')
 
         if(skill) show(skill.dataset.skill)
@@ -147,12 +152,47 @@ const setupSkills = async (section, categories, projects) => {
     wrapper.addEventListener('focusin', showFromEvent)
     wrapper.addEventListener('click', showFromEvent)
 
-    section.addEventListener('mouseleave', () => show(null))
+    section.addEventListener('mouseleave', () => {
+
+        if(!locked) show(null)
+
+    })
+
+    window.addEventListener('mousemove', (event) => {
+
+        // Depois de um scroll o navegador dispara mousemove "parado"; esse não destrava
+        if(locked && Math.abs(event.movementX) + Math.abs(event.movementY) > 3) locked = false
+
+    })
     section.addEventListener('focusout', (event) => {
 
         if(!section.contains(event.relatedTarget)) show(null)
 
     })
+
+    const categoryOf = (techKey) => categories.find(category => category.techs.some(tech => tech.key === techKey))
+
+    return {
+        /** Mostra o overview da categoria que tem essa tech e destaca a categoria */
+        showTech: (techKey) => {
+
+            const category = categoryOf(techKey)
+
+            if(!category) return false
+
+            locked = true
+            show(category.id)
+
+            const skill = wrapper.querySelector(`.skill[data-skill="${category.id}"]`)
+
+            skill?.classList.remove('flash')
+            void skill?.offsetWidth
+            skill?.classList.add('flash')
+
+            return true
+
+        },
+    }
 
 }
 

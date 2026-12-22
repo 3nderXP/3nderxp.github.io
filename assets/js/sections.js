@@ -29,6 +29,62 @@ const techLookup = (categories) => new Map(categories.flatMap(category => {
 
 const resolveTech = (techs, key) => techs.get(key) || { key, name: key.toUpperCase(), icon: '', color: '#ffffff' }
 
+/**
+ * Elementos synthwave flutuando em volta da capa de cada projeto. A posição varia por projeto
+ * (3 arranjos) e cada um tem uma profundidade (--d) usada no parallax de scroll e de mouse.
+ */
+const FLOATER_SHAPES = {
+    triangle: '<svg viewBox="0 0 100 100"><path d="M50 10 L90 84 H10 Z"/></svg>',
+    sparkle: '<svg viewBox="0 0 100 100"><path class="solid" d="M50 0C54 38 62 46 100 50C62 54 54 62 50 100C46 62 38 54 0 50C38 46 46 38 50 0Z"/></svg>',
+    ring: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="24"/></svg>',
+    grid: '<svg viewBox="0 0 100 100"><path d="M10 10H90V90H10Z M36.6 10V90 M63.3 10V90 M10 36.6H90 M10 63.3H90"/></svg>',
+    zigzag: '<svg viewBox="0 0 100 40"><path d="M4 30 L20 10 L36 30 L52 10 L68 30 L84 10 L96 30"/></svg>',
+    plus: '<svg viewBox="0 0 100 100"><path d="M50 12V88 M12 50H88"/></svg>',
+    sun: '<span class="mini-sun"></span>',
+}
+
+const FLOATER_LAYOUTS = [
+    [
+        { shape: 'triangle', x: 4, y: 8, size: 70, depth: .5 },
+        { shape: 'sun', x: 40, y: 2, size: 90, depth: .3 },
+        { shape: 'grid', x: 90, y: 84, size: 80, depth: .4, alt: true },
+        { shape: 'zigzag', x: 46, y: 90, size: 110, depth: .6 },
+        { shape: 'ring', x: 92, y: 4, size: 56, depth: .8, alt: true },
+        { shape: 'sparkle', x: 37, y: 12, size: 34, depth: 1.2, front: true },
+        { shape: 'plus', x: 95, y: 62, size: 30, depth: 1, front: true, alt: true },
+    ],
+    [
+        { shape: 'ring', x: 6, y: 80, size: 74, depth: .4, alt: true },
+        { shape: 'triangle', x: 88, y: 2, size: 80, depth: .5 },
+        { shape: 'zigzag', x: 4, y: 6, size: 100, depth: .3, alt: true },
+        { shape: 'sun', x: 92, y: 80, size: 80, depth: .35 },
+        { shape: 'plus', x: 42, y: 92, size: 36, depth: .7 },
+        { shape: 'sparkle', x: 94, y: 14, size: 38, depth: 1.1, front: true, alt: true },
+        { shape: 'grid', x: 36, y: 74, size: 46, depth: 1.3, front: true },
+    ],
+    [
+        { shape: 'grid', x: 3, y: 4, size: 76, depth: .35, alt: true },
+        { shape: 'sparkle', x: 44, y: 3, size: 40, depth: .6 },
+        { shape: 'triangle', x: 90, y: 86, size: 70, depth: .5, alt: true },
+        { shape: 'ring', x: 30, y: 88, size: 60, depth: .45 },
+        { shape: 'sun', x: 90, y: 2, size: 70, depth: .3 },
+        { shape: 'zigzag', x: 36, y: 20, size: 70, depth: 1.2, front: true, alt: true },
+        { shape: 'sparkle', x: 96, y: 50, size: 30, depth: 1, front: true },
+    ],
+]
+
+const renderFloaters = (index) => {
+
+    const layout = FLOATER_LAYOUTS[index % FLOATER_LAYOUTS.length]
+    const toHTML = (floater, order) => `<span class="floater${floater.alt ? ' alt' : ''}" style="--x: ${floater.x}%; --y: ${floater.y}%; --s: ${floater.size}px; --d: ${floater.depth}; --r: ${(index * 37 + order * 53) % 360}deg;"><span class="floater-inner">${FLOATER_SHAPES[floater.shape]}</span></span>`
+
+    return {
+        back: layout.filter(floater => !floater.front).map(toHTML).join(''),
+        front: layout.filter(floater => floater.front).map(toHTML).join(''),
+    }
+
+}
+
 const renderProjects = async (container, projects, techs) => {
 
     const views = await Promise.all(projects.map(async (project, index) => {
@@ -38,6 +94,7 @@ const renderProjects = async (container, projects, techs) => {
             const tech = resolveTech(techs, key)
 
             return View.render('components/projects/project/tech', {
+                key: escapeHTML(tech.key),
                 name: escapeHTML(tech.name),
                 icon: tech.icon,
                 color: tech.color,
@@ -46,22 +103,50 @@ const renderProjects = async (container, projects, techs) => {
         }))
 
         const hasLink = project.link && project.link !== '#'
-        const host = hasLink ? new URL(project.link).host.replace(/^www\./, '') : 'projeto privado'
-        const isRepo = hasLink && host === 'github.com'
+        const mainUrl = project.site || (hasLink ? project.link : null)
+        const host = mainUrl ? new URL(mainUrl).host.replace(/^www\./, '') : 'projeto privado'
+        const linkIsRepo = hasLink && new URL(project.link).host === 'github.com'
+        const button = (url, label, style) => `<a class="btn ${style}" href="${escapeHTML(url)}" target="_blank">${label} <span aria-hidden="true">↗</span></a>`
 
-        const action = hasLink
-            ? `<a class="btn primary" href="${escapeHTML(project.link)}" target="_blank">${isRepo ? 'Ver no GitHub' : 'Ver projeto'} <span aria-hidden="true">↗</span></a>`
-            : '<span class="btn ghost disabled">Sem link público</span>'
+        // Site no ar vira o botão principal; o link (repo, por exemplo) entra como secundário
+        const buttons = []
+
+        if(project.site) buttons.push(button(project.site, 'Ver site', 'primary'))
+        if(hasLink && project.link !== project.site) {
+            buttons.push(button(project.link, linkIsRepo ? 'Ver no GitHub' : 'Ver projeto', project.site ? 'ghost' : 'primary'))
+        }
+
+        const isSoon = project.status === 'soon'
+        const action = buttons.length
+            ? `<div class="actions">${buttons.join('')}</div>`
+            : `<span class="btn ghost disabled">${isSoon ? 'Em breve' : 'Sem link público'}</span>`
+
+        // Sem banner ainda: logo em voxel com poliedros e sol (assets/js/voxels.js)
+        const media = project.visual === 'voxel'
+            ? `<div class="frame-voxel" role="img" aria-label="Logo do projeto ${escapeHTML(project.name)}">
+                   <canvas class="voxel voxel-sun-bg" data-voxel="sun" aria-hidden="true"></canvas>
+                   <canvas class="voxel voxel-logo" data-voxel="logo" data-text="${escapeHTML(project.name.toUpperCase())}" aria-hidden="true" title="Clique pra pular"></canvas>
+                   <canvas class="voxel voxel-orbit one" data-voxel="cube" data-tone="cyan" aria-hidden="true"></canvas>
+                   <canvas class="voxel voxel-orbit two" data-voxel="tetra" data-tone="pink" aria-hidden="true"></canvas>
+                   <canvas class="voxel voxel-orbit three" data-voxel="octa" data-tone="cyan" aria-hidden="true"></canvas>
+               </div>`
+            : `<img class="image" src="${escapeHTML(project.image || '')}" alt="Captura de tela do projeto ${escapeHTML(project.name)}" data-site="${project.site ? escapeHTML(project.site) : ''}" data-snapshot="${project.snapshot ? escapeHTML(project.snapshot) : ''}" data-name="${escapeHTML(project.name)}" loading="lazy">`
+
+        const floaters = renderFloaters(index)
 
         return View.render('components/projects/project', {
+            floatersBack: floaters.back,
+            floatersFront: floaters.front,
             accent: project.accent || 'var(--cor-destaque)',
             number: pad(index + 1),
             total: pad(projects.length),
             name: escapeHTML(project.name),
             category: escapeHTML(project.category),
             description: escapeHTML(project.description),
-            image: project.image,
-            host: escapeHTML(host),
+            media,
+            statusState: isSoon ? 'soon' : '',
+            statusText: isSoon ? 'em breve' : '',
+            host: escapeHTML(isSoon && !mainUrl ? `${project.name.toLowerCase()} · em breve` : host),
             techs: chips.join(''),
             action,
         })
@@ -118,26 +203,48 @@ const relativeTime = (date) => {
 
 }
 
-const renderRepos = async (container, repos, limit = 6) => {
+/**
+ * Repos no formato do assets/json/github.json (gerado por scripts/github-data.py):
+ * { name, description, url, language, languageColor, stars, forks, commits, pushedAt, pinned, featured }
+ */
+const renderRepoCards = (repos) => Promise.all(repos.map(repo => {
 
-    const views = await Promise.all(repos.slice(0, limit).map(repo => {
-
-        const color = LANGUAGE_COLORS[repo.language] || 'var(--cor-destaque)'
+        const color = repo.languageColor || LANGUAGE_COLORS[repo.language] || 'var(--cor-destaque)'
+        const badge = repo.pinned
+            ? '<span class="badge">destaque</span>'
+            : repo.featured ? '<span class="badge alt">no portfólio</span>' : ''
         const language = repo.language
             ? `<span class="language" style="--lang-color: ${color};">${escapeHTML(repo.language)}</span>`
             : ''
 
         return View.render('components/github/repo', {
-            url: escapeHTML(repo.html_url),
+            url: escapeHTML(repo.url),
             name: escapeHTML(repo.name),
+            badge,
             description: escapeHTML(repo.description || 'Sem descrição por enquanto.'),
             language,
-            stars: repo.stargazers_count,
-            forks: repo.forks_count,
-            updated: relativeTime(repo.pushed_at),
+            stars: repo.stars,
+            forks: repo.forks,
+            commits: Number.isFinite(repo.commits) ? `<span title="Commits na branch principal">⟲ ${repo.commits} commits</span>` : '',
+            updated: relativeTime(repo.pushedAt),
         })
 
     }))
+
+/** A mensagem vem como HTML do próprio JSON (negrito/itálico), por isso não é escapada */
+const renderReviews = async (container, reviews) => {
+
+    const views = await Promise.all(reviews.map((review, index) => View.render('components/reviews/review', {
+        number: pad(index + 1),
+        message: review.message,
+        avatar: escapeHTML(review.avatar),
+        avatarClass: review.avatarStyle === 'logo' ? 'logo' : '',
+        name: escapeHTML(review.name),
+        // Com url, o nome do projeto vira link pro site
+        service: review.url
+            ? `<a href="${escapeHTML(review.url)}" target="_blank">${escapeHTML(review.service)} <span aria-hidden="true">↗</span></a>`
+            : escapeHTML(review.service),
+    })))
 
     container.innerHTML = views.join('')
 
@@ -145,8 +252,9 @@ const renderRepos = async (container, repos, limit = 6) => {
 
 export default {
     techLookup,
+    renderReviews,
     renderProjects,
     renderServices,
     renderProcess,
-    renderRepos,
+    renderRepoCards,
 }

@@ -5,10 +5,39 @@
         "accent": "#5fd35f",
         "description": "Aplicação de terminal em Bash que organiza mods, resource packs, shaders e configurações do Minecraft em instâncias separadas. Independente de launcher: interativa quando você quer um guia, scriptável quando quer velocidade.",
         "image": "./assets/img/projects/elo-cli.png",
+        "site": "https://elo-cli.netlify.app/",
         "link": "https://github.com/3nderXP/elo",
         "stacks": [
             "bash"
-        ]
+        ],
+        "snapshot": "./assets/img/projects/live/elo-cli.jpg",
+        "snapshotDate": "2026-12-22"
+    },
+    {
+        "name": "InstaJus",
+        "category": "SaaS jurídico",
+        "accent": "#b8f02c",
+        "description": "Software jurídico vendido para escritórios de advocacia: busca as publicações da OAB no Diário de Justiça, separa o que tem prazo, organiza processos e funil de clientes, e atende no WhatsApp com agentes de IA. Cada escritório tem o próprio subdomínio; aqui aparece a landing page.",
+        "image": "./assets/img/projects/live/instajus.jpg",
+        "site": "https://home.instajus.com/",
+        "link": "https://instajus.com/",
+        "stacks": [
+            "react",
+            "tailwind",
+            "tanstack",
+            "ts",
+            "nodejs",
+            "nestjs",
+            "php",
+            "mariadb",
+            "mysql",
+            "redis",
+            "docker",
+            "linux",
+            "githubactions"
+        ],
+        "snapshot": "./assets/img/projects/live/instajus.jpg",
+        "snapshotDate": "2026-12-22"
     },
     {
         "name": "Infinity Multi Market",
@@ -59,12 +88,15 @@
         "accent": "#ff8a7a",
         "description": "Site para estúdio de unhas, com apresentação dos serviços (mani & pedi, esmaltação, unha em gel e reparos) e chamada para agendamento.",
         "image": "./assets/img/projects/nails_design_project.png",
+        "site": "https://3nderxp.github.io/nails_design/",
         "link": "https://3nderxp.github.io/nails_design/",
         "stacks": [
             "html",
             "css",
             "js"
-        ]
+        ],
+        "snapshot": "./assets/img/projects/live/nails-design.jpg",
+        "snapshotDate": "2026-12-22"
     },
     {
         "name": "Gravity",
@@ -91,6 +123,22 @@
             "js",
             "php",
             "mysql"
+        ]
+    },
+    {
+        "name": "Trixer",
+        "category": "Em breve · Plataforma web · Ecossistema Matrix",
+        "accent": "#8b5cf6",
+        "description": "Diretório independente de comunidades do Matrix, tipo um Disboard do ecossistema: catálogo público de Spaces e Rooms com busca, categorias, tags e página própria pra cada comunidade, com entrada direta via matrix.to. Qualquer pessoa divulga a sua, com moderação e proteção contra spam, sem depender de um homeserver específico. Código privado; ainda em planejamento.",
+        "visual": "voxel",
+        "status": "soon",
+        "link": "#",
+        "stacks": [
+            "svelte",
+            "php",
+            "mysql",
+            "mariadb",
+            "netlify"
         ]
     }
 ]

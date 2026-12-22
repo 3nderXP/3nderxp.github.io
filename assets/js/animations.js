@@ -8,12 +8,34 @@ if(enabled) gsap.registerPlugin(ScrollTrigger)
 /** GSAP carregou e o usuário não pediu pra reduzir movimento */
 const canAnimate = () => enabled && !reduceMotion
 
-const PANEL_TOP = '6%'
+const PANEL_GAP = 24
 const DESKTOP = '(min-width: 854px)'
+
+/**
+ * Onde o painel de projeto trava: logo abaixo da navbar já encolhida (ela encolhe ao rolar),
+ * com a mesma folga que sobra embaixo.
+ */
+const panelTop = () => {
+
+    const navbar = document.querySelector('#navbar')
+
+    if(!navbar) return PANEL_GAP
+
+    const style = getComputedStyle(navbar)
+    const scrolledPadding = parseFloat(style.getPropertyValue('--scrolled-padding')) || 0
+    const content = navbar.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+
+    return Math.round(content + scrolledPadding * 2 + PANEL_GAP)
+
+}
 
 const refresh = () => {
 
-    if(enabled) ScrollTrigger.refresh()
+    if(!enabled) return
+
+    // Triggers criados fora da ordem da página (ex.: seção renderizada depois) ficam com posição errada sem isso
+    ScrollTrigger.sort()
+    ScrollTrigger.refresh()
 
 }
 
@@ -59,7 +81,17 @@ const projects = (container) => {
     const panels = [...container.querySelectorAll('.project-panel')]
     const mm = gsap.matchMedia()
 
+    const updatePanelSize = () => {
+        container.style.setProperty('--panel-top', `${panelTop()}px`)
+        container.style.setProperty('--panel-gap', `${PANEL_GAP}px`)
+    }
+
+    const pinned = () => `top ${panelTop()}px`
+
     mm.add(DESKTOP, () => {
+
+        updatePanelSize()
+        ScrollTrigger.addEventListener('refreshInit', updatePanelSize)
 
         panels.forEach((panel, index) => {
 
@@ -72,7 +104,7 @@ const projects = (container) => {
             gsap.fromTo(frame,
                 { yPercent: 30, rotateY: -40, rotateX: 18, scale: .78 },
                 { yPercent: 0, rotateY: -12, rotateX: 4, scale: 1, ease: 'none',
-                  scrollTrigger: { trigger: panel, start: 'top bottom', end: `top ${PANEL_TOP}`, scrub: true } },
+                  scrollTrigger: { trigger: panel, start: 'top bottom', end: pinned, scrub: true } },
             )
 
             gsap.fromTo(info,
@@ -87,13 +119,26 @@ const projects = (container) => {
                   scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: true } },
             )
 
+            // Flutuantes: os mais "perto" (--d maior) andam e giram mais com o scroll
+            panel.querySelectorAll('.floater').forEach(floater => {
+
+                const depth = parseFloat(floater.style.getPropertyValue('--d')) || .5
+
+                gsap.fromTo(floater,
+                    { y: depth * 160, rotate: 0 },
+                    { y: -depth * 160, rotate: depth * 120 * (index % 2 ? -1 : 1), ease: 'none',
+                      scrollTrigger: { trigger: panel, start: 'top bottom', end: () => `+=${window.innerHeight * 2.2}`, scrub: true } },
+                )
+
+            })
+
             if(!next) return
 
             ScrollTrigger.create({
                 trigger: panel,
-                start: `top ${PANEL_TOP}`,
+                start: pinned,
                 endTrigger: panels[panels.length - 1],
-                end: `top ${PANEL_TOP}`,
+                end: pinned,
                 pin: true,
                 pinSpacing: false,
             })
@@ -102,10 +147,12 @@ const projects = (container) => {
                 scale: .9,
                 '--dim': .7,
                 ease: 'none',
-                scrollTrigger: { trigger: next, start: 'top bottom', end: `top ${PANEL_TOP}`, scrub: true },
+                scrollTrigger: { trigger: next, start: 'top bottom', end: pinned, scrub: true },
             })
 
         })
+
+        return () => ScrollTrigger.removeEventListener('refreshInit', updatePanelSize)
 
     })
 
@@ -131,6 +178,40 @@ const projects = (container) => {
         if(!image.complete) image.addEventListener('load', refresh, { once: true })
 
     })
+
+    floatersFollowMouse(container)
+
+}
+
+/**
+ * Parallax de mouse dos flutuantes: o container recebe --mx/--my (-1 a 1) e o CSS
+ * desloca cada flutuante proporcional à profundidade. Só roda com a seção na tela.
+ */
+const floatersFollowMouse = (container) => {
+
+    if(!window.matchMedia('(pointer: fine)').matches) return
+
+    let visible = false
+    let frame = null
+    let pointer = { x: 0, y: 0 }
+
+    new IntersectionObserver(([entry]) => visible = entry.isIntersecting).observe(container)
+
+    window.addEventListener('mousemove', (event) => {
+
+        if(!visible) return
+
+        pointer = { x: event.clientX / window.innerWidth * 2 - 1, y: event.clientY / window.innerHeight * 2 - 1 }
+
+        if(frame) return
+
+        frame = requestAnimationFrame(() => {
+            frame = null
+            container.style.setProperty('--mx', pointer.x.toFixed(3))
+            container.style.setProperty('--my', pointer.y.toFixed(3))
+        })
+
+    }, { passive: true })
 
 }
 
@@ -162,8 +243,87 @@ const process = (section) => {
 
 }
 
+/**
+ * Avaliações em galeria horizontal: a seção fixa na tela e o scroll vertical arrasta os cards
+ * pro lado. O card que passa pelo centro acende; a palavra de fundo corre no sentido contrário.
+ */
+const reviews = (stage) => {
+
+    if(!canAnimate() || !stage) return
+
+    const track = stage.querySelector('[data-reviews]')
+    const cards = [...track.querySelectorAll('.review')]
+    const word = stage.querySelector('.reviews-word')
+    const count = stage.querySelector('[data-reviews-count]')
+    const fill = stage.querySelector('.reviews-progress .fill')
+    const mm = gsap.matchMedia()
+
+    if(cards.length === 0) return
+
+    mm.add(DESKTOP, () => {
+
+        stage.classList.add('is-pinned')
+
+        // Fixação via CSS sticky em vez do pin do GSAP: o pin troca o palco pra position: fixed
+        // no meio do scroll e isso dá um tranco ao grudar/soltar. Com sticky quem segura é o
+        // próprio navegador; aqui só se reserva a altura que o scroll horizontal precisa.
+        const wrapper = stage.parentElement
+        const distance = () => Math.max(track.scrollWidth - stage.clientWidth, 0)
+        const reserveHeight = () => wrapper.style.height = `${window.innerHeight + distance()}px`
+
+        reserveHeight()
+        ScrollTrigger.addEventListener('refreshInit', reserveHeight)
+
+        const slide = gsap.to(track, {
+            x: () => -distance(),
+            ease: 'none',
+            scrollTrigger: {
+                trigger: wrapper,
+                start: 'top top',
+                end: () => `+=${distance()}`,
+                scrub: .6,
+                invalidateOnRefresh: true,
+                onUpdate: ({ progress }) => {
+                    fill.style.transform = `scaleX(${progress})`
+                    count.textContent = String(Math.round(progress * (cards.length - 1)) + 1).padStart(2, '0')
+                },
+            },
+        })
+
+        gsap.fromTo(word, { xPercent: 10 }, {
+            xPercent: -40,
+            ease: 'none',
+            scrollTrigger: { trigger: wrapper, start: 'top top', end: () => `+=${distance()}`, scrub: true },
+        })
+
+        stage.reviewsTrigger = slide.scrollTrigger
+
+        cards.forEach(card => {
+
+            ScrollTrigger.create({
+                trigger: card,
+                containerAnimation: slide,
+                start: 'left 52%',
+                end: 'right 48%',
+                toggleClass: 'active',
+            })
+
+        })
+
+        return () => {
+            ScrollTrigger.removeEventListener('refreshInit', reserveHeight)
+            wrapper.style.height = ''
+            stage.classList.remove('is-pinned')
+            delete stage.reviewsTrigger
+        }
+
+    })
+
+}
+
 export default {
     canAnimate,
+    reviews,
     refresh,
     reveal,
     hero,

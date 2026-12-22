@@ -30,5 +30,24 @@
         "stars": 5,
         "message": "Impecável qualidade e tempo de entrega do serviço. Isso me trouxe um retorno sobre investimento muito bom. Atendimento super tranquilo e direto ao ponto. Com certeza eu recomendo e no futuro, se possível, voltaria a contratar seus serviços.",
         "status": true
+    },
+    {
+        "avatar": "./assets/img/clients/caatingeek.jpg",
+        "name": "Caatingeek",
+        "service": "Site do evento + loja",
+        "url": "https://caatingeek.com",
+        "stars": 5,
+        "message": "O site do evento ficou com a cara do <i><strong>Caatingeek</strong></i>: bonito, rápido e fácil de navegar, tanto no celular quanto no computador. Depois veio a <i><strong>loja</strong></i>, que deixou a venda dos nossos produtos muito mais simples pra gente e pra quem compra. Trabalho caprichado do começo ao fim, recomendo demais!",
+        "status": true
+    },
+    {
+        "avatar": "./assets/img/clients/mailton_carvalho.webp",
+        "avatarStyle": "logo",
+        "name": "Mailton Carvalho Advocacia",
+        "service": "Landing page + sistema interno",
+        "url": "https://lp.mailtoncarvalhoadv.com.br/",
+        "stars": 5,
+        "message": "A landing page transmite exatamente a seriedade que um escritório de advocacia precisa e facilita o primeiro contato de quem procura a gente. Além dela, o <i><strong>sistema interno</strong></i> reuniu a gestão dos clientes num lugar só e organizou de vez a rotina do escritório. Trabalho sério, bem feito e atento a cada detalhe.",
+        "status": true
     }
 ]
