@@ -1,0 +1,53 @@
+name: Banner de preview
+
+# Regera o banner das prévias de link (scripts/og-banner.sh) todo ano, pra os "anos de
+# experiência" acompanharem o calendário, e quando o layout do banner muda.
+on:
+  push:
+    branches: [master]
+    paths:
+      - scripts/og-banner.html
+      - scripts/og-banner.sh
+  schedule:
+    # 1º de janeiro, 06:00 UTC (03:00 em Brasília, já no ano novo)
+    - cron: '0 6 1 1 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Grupo próprio: não entra na fila das outras Actions (que cancela quem está esperando)
+concurrency:
+  group: og-banner
+  cancel-in-progress: false
+
+jobs:
+  banner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: browser-actions/setup-firefox@v1
+
+      - name: Instalar ImageMagick e fontes
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick fonts-noto-core fonts-noto-color-emoji
+
+      - name: Gerar banner
+        run: ./scripts/og-banner.sh
+
+      - name: Commitar banner
+        run: |
+          git add -A assets/img index.html
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(seo): atualiza banner de preview"
+          git pull --rebase
+          git push
