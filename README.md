@@ -2,7 +2,7 @@
 
 Aqui você vai ver um pouco sobre mim, a minha carreira como dev, meus projetos e afins...
 
-Acesse [este link](https://3nderxp.github.io/meuportfolio/) e veja o meu portfólio na prática
+Acesse [este link](https://3nderxp.github.io/) e veja o meu portfólio na prática
 
 # Tecnologias utilizadas
 
