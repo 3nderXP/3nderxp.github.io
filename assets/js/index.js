@@ -15,6 +15,7 @@ import Resenha from './resenha.js'
 import Elephpant from './elephpant.js'
 import SmoothScroll from './smooth-scroll.js'
 import Perf from './perf.js'
+import Floor from './floor.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
@@ -51,6 +52,7 @@ skillsPromise.catch(() => {})
 
 SmoothScroll.mount()
 Terrain.mountTerrain(document.querySelector('[data-terrain]'))
+Floor.mount(document.querySelectorAll('.synth-bg .floor'))
 Voxels.mount(document.querySelectorAll('canvas.voxel'))
 SixSeven.mount()
 Resenha.mount()

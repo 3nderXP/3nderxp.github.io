@@ -419,14 +419,20 @@ p{
     overflow: hidden;
 }
 
-/* Bem mais largo que a tela: com a perspectiva, o fundo do chão "encolhe" e deixava os cantos vazios */
+/* Mais largo que a tela: com a perspectiva, o fundo do chão "encolhe" e deixaria os cantos
+   vazios. 260% cobre a largura até onde as linhas ainda aparecem (antes eram 600%, quase
+   tudo fora da tela, gastando memória de vídeo à toa).
+   As linhas distantes esmaecem: lá elas ficam mais finas que 1px e, como a placa de vídeo
+   encolhe a grade sem suavizar, piscavam ao andar. */
 .synth-bg .floor::before {
     content: '';
     position: absolute;
     bottom: 0;
-    left: -250%;
-    width: 600%;
-    height: 300%;
+    left: -80%;
+    width: 260%;
+    height: 250%;
+    -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 85%);
+    mask-image: linear-gradient(to top, #000 30%, transparent 85%);
     background-image:
         linear-gradient(to right, var(--grid-color) 2px, transparent 2px),
         linear-gradient(to bottom, var(--grid-color) 2px, transparent 2px);
@@ -435,6 +441,18 @@ p{
     transform-origin: bottom center;
     animation: grid-move 1.2s linear infinite;
     will-change: transform;
+}
+
+/* Chão em WebGL (assets/js/floor.js); sem WebGL fica a grade em CSS acima */
+.floor-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.synth-bg .floor.has-canvas::before {
+    display: none;
 }
 
 .synth-bg .floor::after {
@@ -1529,9 +1547,9 @@ p{
     content: '';
     position: absolute;
     bottom: 0;
-    left: -250%;
-    width: 600%;
-    height: 300%;
+    left: -80%;
+    width: 260%;
+    height: 250%;
     background-image:
         linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
