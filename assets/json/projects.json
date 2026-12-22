@@ -2,7 +2,7 @@
     {
         "name": "InstaJus",
         "category": "SaaS jurídico",
-        "accent": "#b8f02c",
+        "accent": "#c6f432",
         "description": "Software jurídico vendido para escritórios de advocacia: busca as publicações da OAB no Diário de Justiça, separa o que tem prazo, organiza processos e funil de clientes, e atende no WhatsApp com agentes de IA. Cada escritório tem o próprio subdomínio; aqui aparece a landing page.",
         "image": "./assets/img/projects/live/instajus.jpg",
         "site": "https://home.instajus.com/",
@@ -68,7 +68,7 @@
     {
         "name": "Infinity Multi Market",
         "category": "Marketplace",
-        "accent": "#a24bff",
+        "accent": "#893dac",
         "description": "Marketplace de cursos online com busca, categorias, vitrine de ofertas com descontos e área de conta para os alunos.",
         "image": "./assets/img/projects/infinity_multi_market_project.png",
         "link": "https://www.infinitymultimarket.com.br/",
@@ -83,7 +83,7 @@
     {
         "name": "Era Animes Online",
         "category": "Streaming",
-        "accent": "#1e88ff",
+        "accent": "#0088ff",
         "description": "Plataforma de streaming de animes com destaque rotativo na home, catálogo por popularidade e novidades, e área de login.",
         "image": "./assets/img/projects/era_animes_online_project.png",
         "link": "https://www.eraanimes.online",
@@ -126,7 +126,7 @@
     {
         "name": "Nails Design",
         "category": "Site institucional",
-        "accent": "#ff8a7a",
+        "accent": "#ffaba1",
         "description": "Site para estúdio de unhas, com apresentação dos serviços (mani & pedi, esmaltação, unha em gel e reparos) e chamada para agendamento.",
         "image": "./assets/img/projects/nails_design_project.png",
         "site": "https://3nderxp.github.io/nails_design/",
