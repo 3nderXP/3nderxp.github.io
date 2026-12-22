@@ -10,7 +10,27 @@
  * (logo: data-text com o texto, em letras de pixel extrudadas; 67: as duas mãos do meme; ball: bola de basquete)
  */
 
+import Perf from './perf.js'
+
 const PIXEL = 4
+
+// Tamanho na tela de cada canvas, atualizado só quando muda: ler clientWidth a cada quadro
+// obriga o navegador a recalcular o layout no meio da animação
+const sizes = new WeakMap()
+const sizeObserver = new ResizeObserver(entries => entries.forEach(({ target, contentRect }) => {
+    sizes.set(target, { width: contentRect.width, height: contentRect.height })
+}))
+
+const cssSize = (canvas) => {
+
+    if(!sizes.has(canvas)){
+        sizes.set(canvas, { width: canvas.clientWidth, height: canvas.clientHeight })
+        sizeObserver.observe(canvas)
+    }
+
+    return sizes.get(canvas)
+
+}
 const SHAPE_ORDER = ['tetra', 'octa', 'cube', 'icosa']
 
 const PALETTES = {
@@ -196,8 +216,8 @@ const mountLogo = (canvas) => {
 
     const resize = () => {
 
-        const nextWidth = Math.max(32, Math.round(canvas.clientWidth / PIXEL))
-        const nextHeight = Math.max(16, Math.round(canvas.clientHeight / PIXEL))
+        const nextWidth = Math.max(32, Math.round(cssSize(canvas).width / PIXEL))
+        const nextHeight = Math.max(16, Math.round(cssSize(canvas).height / PIXEL))
 
         if(nextWidth === width && nextHeight === height) return
 
@@ -296,10 +316,16 @@ const mountLogo = (canvas) => {
 
     })
 
+    const gate = Perf.gate()
     let frame = null
     let last = 0
 
     const tick = (now) => {
+
+        if(!gate(now)){
+            frame = requestAnimationFrame(tick)
+            return
+        }
 
         const delta = Math.min((now - last) / 1000, .05)
 
@@ -393,8 +419,8 @@ const mountSixSeven = (canvas) => {
 
     const resize = () => {
 
-        const nextWidth = Math.max(48, Math.round(canvas.clientWidth / PIXEL))
-        const nextHeight = Math.max(16, Math.round(canvas.clientHeight / PIXEL))
+        const nextWidth = Math.max(48, Math.round(cssSize(canvas).width / PIXEL))
+        const nextHeight = Math.max(16, Math.round(cssSize(canvas).height / PIXEL))
 
         if(nextWidth === width && nextHeight === height) return
 
@@ -471,10 +497,16 @@ const mountSixSeven = (canvas) => {
     canvas.addEventListener('pointerleave', () => state.targetSpeed = 1)
     canvas.addEventListener('click', () => state.velocity = 14)
 
+    const gate = Perf.gate()
     let frame = null
     let last = 0
 
     const tick = (now) => {
+
+        if(!gate(now)){
+            frame = requestAnimationFrame(tick)
+            return
+        }
 
         const delta = Math.min((now - last) / 1000, .05)
 
@@ -531,7 +563,7 @@ const mountBall = (canvas) => {
 
     const render = () => {
 
-        const next = Math.max(12, Math.round(canvas.clientWidth / BALL_PIXEL))
+        const next = Math.max(12, Math.round(cssSize(canvas).width / BALL_PIXEL))
 
         if(next !== size) size = canvas.width = canvas.height = next
 
@@ -584,10 +616,16 @@ const mountBall = (canvas) => {
 
     }
 
+    const gate = Perf.gate()
     let frame = null
     let last = 0
 
     const tick = (now) => {
+
+        if(!gate(now)){
+            frame = requestAnimationFrame(tick)
+            return
+        }
 
         const delta = Math.min((now - last) / 1000, .05)
 
@@ -655,7 +693,7 @@ const mountVoxel = (canvas) => {
 
     const resize = () => {
 
-        const next = Math.max(16, Math.round(canvas.clientWidth / PIXEL))
+        const next = Math.max(16, Math.round(cssSize(canvas).width / PIXEL))
 
         if(next === size) return
 
@@ -856,10 +894,16 @@ const mountVoxel = (canvas) => {
 
     // ---------- loop ----------
 
+    const gate = Perf.gate()
     let frame = null
     let last = 0
 
     const tick = (now) => {
+
+        if(!gate(now)){
+            frame = requestAnimationFrame(tick)
+            return
+        }
 
         const delta = Math.min((now - last) / 1000, .05)
 

@@ -1,3 +1,5 @@
+import Perf from './perf.js'
+
 /**
  * Ladeira synthwave: linhas de relevo empilhadas que sobem para a direita e ondulam.
  * Cada linha cobre as de trás com a cor de fundo, o que dá a sensação de volume.
@@ -234,9 +236,11 @@ const mountTerrain = (canvas) => {
 
     }
 
+    const gate = Perf.gate()
+
     const loop = (time) => {
 
-        draw(time)
+        if(gate(time)) draw(time)
         frame = visible ? requestAnimationFrame(loop) : null
 
     }

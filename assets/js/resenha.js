@@ -26,8 +26,9 @@ const drawEyes = (context, width, height, look, openness) => {
     context.clearRect(0, 0, width, height)
 
     // Ovais em pé, como o 👀
-    const rx = width * .125
-    const ry = height * .58 * openness
+    // Proporção do 👀 fixa (altura ≈ 1,75× a largura), seja qual for o formato do canvas
+    const rx = Math.min(width * .125, height * .58 / 1.75)
+    const ry = rx * 1.75 * openness
     const cy = height * .64
     const centers = [width * .37, width * .63]
 

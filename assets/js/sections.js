@@ -1,5 +1,6 @@
 import Utils from './utils.js'
 import View from './view.js'
+import Perf from './perf.js'
 
 /** Classe que liga o easter egg do elefante (assets/js/elephpant.js) em qualquer label de PHP */
 const phpClass = (name) => String(name || '').toLowerCase() === 'php' ? ' is-php' : ''
@@ -145,7 +146,7 @@ const renderProjects = async (container, projects, techs) => {
                    <canvas class="voxel voxel-orbit two" data-voxel="tetra" data-tone="pink" aria-hidden="true"></canvas>
                    <canvas class="voxel voxel-orbit three" data-voxel="octa" data-tone="cyan" aria-hidden="true"></canvas>
                </div>`
-            : `<img class="image" src="${escapeHTML(project.image || '')}" alt="Captura de tela do projeto ${escapeHTML(project.name)}" data-site="${project.site ? escapeHTML(project.site) : ''}" data-snapshot="${project.snapshot ? escapeHTML(project.snapshot) : ''}" data-name="${escapeHTML(project.name)}" loading="lazy">`
+            : `<img class="image" src="${escapeHTML(coverOf(project))}" alt="Captura de tela do projeto ${escapeHTML(project.name)}" data-site="${project.site ? escapeHTML(project.site) : ''}" data-snapshot="${project.snapshot ? escapeHTML(project.snapshot) : ''}" data-thumb="${project.snapshotThumb ? escapeHTML(project.snapshotThumb) : ''}" data-name="${escapeHTML(project.name)}" loading="lazy">`
 
         const floaters = renderFloaters(index)
 
@@ -176,16 +177,43 @@ const renderProjects = async (container, projects, techs) => {
     container.innerHTML = views.join('')
     container.classList.add('loaded')
 
-    // Prints de página inteira têm alturas bem diferentes: o passeio do hover (topo até o
-    // fim) dura conforme a altura, senão página longa passa voando e curta se arrasta
+    const canHover = window.matchMedia('(pointer: fine)').matches
+
     container.querySelectorAll('.frame .image').forEach(image => {
+
+        // Prints de página inteira têm alturas bem diferentes: o passeio do hover (topo até o
+        // fim) dura conforme a altura, senão página longa passa voando e curta se arrasta
         image.addEventListener('load', () => {
             const ratio = image.naturalHeight / Math.max(1, image.naturalWidth)
             image.style.setProperty('--pan', `${Math.min(14, Math.max(3, ratio * 1.5)).toFixed(1)}s`)
         })
+
+        // O quadro mostra a miniatura (só o topo); o print inteiro só vem quando alguém passa
+        // o mouse pra ver a página rolar. Celular e modo leve ficam só na miniatura.
+        if(!canHover) return
+
+        image.closest('.project-panel')?.addEventListener('mouseenter', () => {
+
+            const full = image.dataset.snapshot
+
+            if(!full || !image.dataset.thumb || Perf.isLite() || image.dataset.fullLoaded) return
+
+            image.dataset.fullLoaded = 'true'
+
+            const loader = new Image()
+            loader.onload = () => image.src = full
+            loader.src = full
+
+        })
+
     })
 
 }
+
+/** Capa do quadro: se a capa é o próprio print, usa a miniatura (o inteiro vem no hover) */
+const coverOf = (project) => project.snapshotThumb && project.image === project.snapshot
+    ? project.snapshotThumb
+    : project.image || ''
 
 const renderServices = async (container, services, techs) => {
 

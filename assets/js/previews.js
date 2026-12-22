@@ -119,7 +119,8 @@ const check = async (status, known) => {
     const panel = status.closest('.project-panel')
     const frame = status.closest('.frame')
     const image = frame.querySelector('.image')
-    const snapshot = image?.dataset.snapshot
+    // A miniatura entra no quadro; o print inteiro fica pro hover (sections.js)
+    const snapshot = image?.dataset.thumb || image?.dataset.snapshot
 
     setStatus(frame, 'conectando', 'loading')
 

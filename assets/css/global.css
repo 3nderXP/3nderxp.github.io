@@ -448,7 +448,8 @@ p{
     gap: 40px;
     position: relative;
     z-index: 1;
-    background-image: url('./../img/me 3.png');
+    /* WebP reduzido (o "me 3.png" original fica pro banner de preview, scripts/og-banner.sh) */
+    background-image: url('./../img/me.webp');
     background-repeat: no-repeat;
     background-position: 100% bottom;
     background-size: 720px;
@@ -1477,6 +1478,7 @@ p{
     background: #05010f;
     opacity: var(--dim);
     pointer-events: none;
+    will-change: opacity;
     z-index: 5;
 }
 
@@ -2326,19 +2328,30 @@ p{
         width: 150px;
     }
 
-    #content .services-grid,
     #content .github .repos {
         --repo-w: calc((100% - 40px) / 2.3);
+    }
+
+    #content .services-grid {
+        grid-template-columns: repeat(2, 1fr);
     }
 
 }
 
 @media (max-width: 853px) {
 
-    #content .services-grid,
     #content .github .repos {
         --repo-w: 85%;
         grid-template-rows: auto;
+    }
+
+    #content .services-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    #content .service {
+        padding: 24px;
     }
 
     #content .github .repos-arrows {
@@ -3515,7 +3528,8 @@ p{
 
 .resenha-pop canvas {
     width: 100%;
-    height: min(340px, 40vh);
+    /* Altura acompanha a largura: no celular estreito os olhos não esticam */
+    height: min(340px, 40vh, 38vw);
     image-rendering: pixelated;
     filter: drop-shadow(0 0 18px rgba(255, 60, 172, .55)) drop-shadow(0 0 40px rgba(45, 226, 230, .25));
 }
@@ -3579,4 +3593,52 @@ i.icon-tanstack {
     flex-shrink: 0;
     vertical-align: -0.125em;
     background: url('../img/techs/tanstack.svg') center / contain no-repeat;
+}
+
+/* ---------- Desempenho ---------- */
+
+/* O GSAP escala/gira estes no scroll (desktop): em camada própria, o navegador só move a
+   imagem já desenhada em vez de redesenhar sombra e conteúdo a cada quadro */
+@media (min-width: 854px) {
+
+    .project-panel .panel-card,
+    .project-panel .frame,
+    .project-panel .floater {
+        will-change: transform;
+    }
+
+}
+
+/* Modo leve (assets/js/perf.js): sem blur de vidro, sem sombras grandes e sem brilho nos
+   canvas animados, que são o que mais pesa pra desenhar em aparelho fraco */
+html.lite *,
+html.lite *::before,
+html.lite *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html.lite .glass {
+    background: rgba(21, 6, 52, .9);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+html.lite #sidebar {
+    background: rgba(13, 4, 32, .97);
+}
+
+html.lite .project-panel .panel-card,
+html.lite #content .review,
+html.lite .wrapper.loaded,
+html.lite #content .service:hover {
+    box-shadow: none !important;
+}
+
+html.lite .project-panel .frame {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent) !important;
+}
+
+html.lite canvas.voxel,
+html.lite .project-panel .floater svg {
+    filter: none;
 }

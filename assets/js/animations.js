@@ -29,6 +29,9 @@ const panelTop = () => {
 
 }
 
+let refreshedHeight = 0
+let refreshTimer = null
+
 const refresh = () => {
 
     if(!enabled) return
@@ -36,6 +39,23 @@ const refresh = () => {
     // Triggers criados fora da ordem da página (ex.: seção renderizada depois) ficam com posição errada sem isso
     ScrollTrigger.sort()
     ScrollTrigger.refresh()
+
+    refreshedHeight = document.documentElement.scrollHeight
+
+}
+
+/**
+ * Refresh adiado e só se a altura da página mudou. O refresh recalcula todos os triggers e
+ * fixações (caro): imagem carregando no meio do scroll chamava ele a cada uma, e as capas dos
+ * projetos nem mudam o layout (o quadro tem tamanho fixo).
+ */
+const refreshIfResized = () => {
+
+    clearTimeout(refreshTimer)
+
+    refreshTimer = setTimeout(() => {
+        if(document.documentElement.scrollHeight !== refreshedHeight) refresh()
+    }, 300)
 
 }
 
@@ -175,7 +195,7 @@ const projects = (container) => {
 
     container.querySelectorAll('img').forEach(image => {
 
-        if(!image.complete) image.addEventListener('load', refresh, { once: true })
+        if(!image.complete) image.addEventListener('load', refreshIfResized, { once: true })
 
     })
 

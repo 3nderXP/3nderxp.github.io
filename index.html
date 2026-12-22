@@ -33,6 +33,20 @@
 
     <!-- Styles and Scripts -->
     
+    <!-- Modo leve (assets/js/perf.js): decide antes do primeiro desenho pra não piscar efeito -->
+    <script>
+        (() => {
+            const nav = navigator
+            const weak = (nav.hardwareConcurrency || 8) <= 4
+                || (nav.deviceMemory || 8) <= 4
+                || nav.connection?.saveData
+                || matchMedia('(pointer: coarse)').matches
+            let remembered = null
+            try { remembered = localStorage.getItem('perf-lite') } catch {}
+            if(weak || remembered === '1') document.documentElement.classList.add('lite')
+        })()
+    </script>
+
     <link rel="stylesheet" href="./assets/css/global.css">
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>

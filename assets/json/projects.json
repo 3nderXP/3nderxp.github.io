@@ -23,6 +23,7 @@
             "githubactions"
         ],
         "snapshot": "./assets/img/projects/live/instajus.webp",
+        "snapshotThumb": "./assets/img/projects/live/instajus-thumb.webp",
         "snapshotDate": "2026-12-22"
     },
     {
@@ -55,6 +56,7 @@
             "githubactions"
         ],
         "snapshot": "./assets/img/projects/live/caatingeek-shop.webp",
+        "snapshotThumb": "./assets/img/projects/live/caatingeek-shop-thumb.webp",
         "snapshotDate": "2026-12-22"
     },
     {
@@ -62,13 +64,14 @@
         "category": "CLI · Open source",
         "accent": "#5fd35f",
         "description": "Organiza mods, resource packs, shaders e configs do Minecraft em instâncias separadas, sem depender de launcher. Interativa quando você quer um guia, scriptável quando quer velocidade.",
-        "image": "./assets/img/projects/elo-cli.png",
+        "image": "./assets/img/projects/elo-cli.webp",
         "site": "https://elo-cli.netlify.app/",
         "link": "https://github.com/3nderXP/elo",
         "stacks": [
             "bash"
         ],
         "snapshot": "./assets/img/projects/live/elo-cli.webp",
+        "snapshotThumb": "./assets/img/projects/live/elo-cli-thumb.webp",
         "snapshotDate": "2026-12-22"
     },
     {
@@ -92,7 +95,7 @@
         "category": "Marketplace",
         "accent": "#893dac",
         "description": "Cursos online com busca, categorias, vitrine de ofertas e área do aluno.",
-        "image": "./assets/img/projects/infinity_multi_market_project.png",
+        "image": "./assets/img/projects/infinity_multi_market_project.webp",
         "link": "https://www.infinitymultimarket.com.br/",
         "stacks": [
             "html",
@@ -107,7 +110,7 @@
         "category": "Streaming",
         "accent": "#0088ff",
         "description": "Animes com destaque rotativo na home, catálogo por popularidade e novidades e área de login.",
-        "image": "./assets/img/projects/era_animes_online_project.png",
+        "image": "./assets/img/projects/era_animes_online_project.webp",
         "link": "https://www.eraanimes.online",
         "stacks": [
             "html",
@@ -132,6 +135,7 @@
             "netlify"
         ],
         "snapshot": "./assets/img/projects/live/caatingeek.webp",
+        "snapshotThumb": "./assets/img/projects/live/caatingeek-thumb.webp",
         "snapshotDate": "2026-12-22"
     },
     {
@@ -148,6 +152,7 @@
             "js"
         ],
         "snapshot": "./assets/img/projects/live/mailton-carvalho-advocacia.webp",
+        "snapshotThumb": "./assets/img/projects/live/mailton-carvalho-advocacia-thumb.webp",
         "snapshotDate": "2026-12-22"
     },
     {
@@ -155,7 +160,7 @@
         "category": "Site institucional",
         "accent": "#1e7bff",
         "description": "Hospedagem de sites e servidores de jogos: planos, Cloud & VPS e área do cliente.",
-        "image": "./assets/img/projects/san_hosting_project.png",
+        "image": "./assets/img/projects/san_hosting_project.webp",
         "link": "https://sanhosting.com.br/",
         "stacks": [
             "html",
@@ -170,7 +175,7 @@
         "category": "Landing page",
         "accent": "#7c5cff",
         "description": "Curso de desenho: módulos (anatomia artística, perspectiva e mais) e chamadas diretas pra compra.",
-        "image": "./assets/img/projects/hierath_project.png",
+        "image": "./assets/img/projects/hierath_project.webp",
         "link": "https://cursohierath.netlify.app/",
         "stacks": [
             "html",
@@ -183,7 +188,7 @@
         "category": "Site institucional",
         "accent": "#ffaba1",
         "description": "Estúdio de unhas: serviços (mani & pedi, esmaltação, unha em gel e reparos) e chamada pra agendamento.",
-        "image": "./assets/img/projects/nails_design_project.png",
+        "image": "./assets/img/projects/nails_design_project.webp",
         "site": "https://3nderxp.github.io/nails_design/",
         "link": "https://3nderxp.github.io/nails_design/",
         "stacks": [
@@ -192,6 +197,7 @@
             "js"
         ],
         "snapshot": "./assets/img/projects/live/nails-design.webp",
+        "snapshotThumb": "./assets/img/projects/live/nails-design-thumb.webp",
         "snapshotDate": "2026-12-22"
     }
 ]

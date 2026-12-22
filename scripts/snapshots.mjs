@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Print de página inteira de cada projeto que tem "site" no assets/json/projects.json.
- * Grava em assets/img/projects/live/<slug>.webp e anota no JSON o caminho ("snapshot") e a
- * data ("snapshotDate").
+ * Grava em assets/img/projects/live/<slug>.webp (+ <slug>-thumb.webp, só o topo) e anota no
+ * JSON os caminhos ("snapshot", "snapshotThumb") e a data ("snapshotDate").
  *
  * O print é feito em fatias: a página é rolada uma tela por vez e as fatias são emendadas,
  * então conteúdo que só aparece no scroll (reveal, lazy-load, scroll suavizado) entra na
@@ -29,6 +29,9 @@ const VIEWPORT_HEIGHT = 800
 // Páginas muito longas são cortadas aqui (WebP aceita até 16383px de altura)
 const MAX_HEIGHT = 9000
 const QUALITY = 72
+// Miniatura: só o topo da página, é o que aparece no quadro sem passar o mouse. O print
+// inteiro só é baixado no hover (desktop), pra celular não decodificar imagem de 9000px
+const THUMB_HEIGHT = 1100
 
 const slugify = (name) => name
     .normalize('NFKD')
@@ -141,6 +144,7 @@ try {
         try {
             await capture(browser, project.site, Number(project.snapshotWait) || 0, png)
             execFileSync('convert', [png, '-strip', '-quality', String(QUALITY), '-define', 'webp:method=6', join(OUT_DIR, `${slug}.webp`)])
+            execFileSync('convert', [png, '-crop', `${WIDTH}x${THUMB_HEIGHT}+0+0`, '+repage', '-strip', '-quality', String(QUALITY), '-define', 'webp:method=6', join(OUT_DIR, `${slug}-thumb.webp`)])
         } catch (error) {
             console.error(`  falhou, mantendo o print anterior (se houver): ${error.message.split('\n')[0]}`)
             continue
@@ -152,6 +156,7 @@ try {
         if(project.image === `./assets/img/projects/live/${slug}.jpg`) project.image = relative
 
         project.snapshot = relative
+        project.snapshotThumb = relative.replace(/\.webp$/, '-thumb.webp')
         project.snapshotDate = today
 
         console.log(`  ok: ${relative.slice(2)}`)

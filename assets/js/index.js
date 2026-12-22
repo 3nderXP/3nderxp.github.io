@@ -14,6 +14,7 @@ import SixSeven from './six-seven.js'
 import Resenha from './resenha.js'
 import Elephpant from './elephpant.js'
 import SmoothScroll from './smooth-scroll.js'
+import Perf from './perf.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
@@ -54,6 +55,7 @@ Voxels.mount(document.querySelectorAll('canvas.voxel'))
 SixSeven.mount()
 Resenha.mount()
 Elephpant.mount()
+Perf.watch()
 
 document.querySelectorAll('[data-current-year]').forEach(element => {
     element.textContent = new Date().getFullYear()

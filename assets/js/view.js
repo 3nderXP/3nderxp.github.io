@@ -24,21 +24,15 @@ export default class View {
     
             if(view){
     
-                const dir = `${Config.urlBase}/assets/view/`,
-                      results = {
-                          resultOne: await fetch(dir + view + '/index.html'),
-                          resultTwo: await fetch(dir + view + '.html'),
-                      }
+                const dir = `${Config.urlBase}/assets/view/`
 
-                if((results.resultOne.status != 200 && !results.resultOne.ok) && (results.resultTwo.status != 200 && !results.resultTwo.ok)){
+                // Só tenta o "<view>.html" se não houver "<view>/index.html"
+                let result = await fetch(dir + view + '/index.html')
 
-                    throw new Error
+                if(!result.ok) result = await fetch(dir + view + '.html')
+                if(!result.ok) throw new Error
 
-                }
-
-                const response = (results.resultOne.ok) ? results.resultOne.text() : results.resultTwo.text()
-    
-                file = response
+                file = result.text()
                 
             }
                     
