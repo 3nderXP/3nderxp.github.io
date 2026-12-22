@@ -1,4 +1,3 @@
-import Config from './config.js'
 import Github from './github.js'
 import Sections from './sections.js'
 import Utils from './utils.js'
@@ -6,41 +5,69 @@ import Utils from './utils.js'
 const BATCH = 6
 
 /**
- * Repositórios numa faixa horizontal: começa com 6 e vai carregando mais pra direita
- * (clique no card "ver mais" ou quando ele aparece na faixa). Os commits ao vivo de cada
- * leva são buscados só quando ela entra.
+ * Repositórios numa faixa horizontal. Começa com 6; o botão "Carregar mais" (embaixo,
+ * separado do link pro GitHub) traz a próxima leva pra direita, e chegar no fim da faixa
+ * rolando também carrega. Em cima: quantos estão na tela e setas pra rolar.
+ * Os commits ao vivo de cada leva são buscados só quando ela entra.
  */
 const mount = async (container, repos) => {
 
+    const section = container.closest('section') || document
+    const button = section.querySelector('[data-repos-more]')
+    const label = button?.querySelector('[data-repos-more-label]')
+
+    const bar = Utils.toHTML(`<div class="repos-bar">
+        <div class="repos-count">
+            <span data-repos-count></span>
+            <i class="repos-meter" aria-hidden="true"><b data-repos-meter></b></i>
+        </div>
+        <div class="repos-arrows">
+            <button type="button" class="nav" data-repos-prev aria-label="Rolar repositórios pra esquerda">‹</button>
+            <button type="button" class="nav" data-repos-next aria-label="Rolar repositórios pra direita">›</button>
+        </div>
+    </div>`)
+
+    container.before(bar)
+
+    const prev = bar.querySelector('[data-repos-prev]')
+    const next = bar.querySelector('[data-repos-next]')
+
     let shown = 0
+    let loading = false
+    let lastObserver = null
 
-    const more = Utils.toHTML(`<button type="button" class="repo repo-more glass" data-repos-more>
-        <span class="plus" aria-hidden="true">+</span>
-        <span class="label">Ver mais</span>
-        <span class="hint" data-repos-left></span>
-    </button>`)
+    const updateArrows = () => {
 
-    const finish = () => {
+        const max = container.scrollWidth - container.clientWidth
 
-        const link = Utils.toHTML(`<a class="repo repo-more glass is-end" href="https://github.com/${Config.githubUser}?tab=repositories" target="_blank">
-            <span class="plus" aria-hidden="true">↗</span>
-            <span class="label">Ver tudo no GitHub</span>
-            <span class="hint">${repos.length} repositórios</span>
-        </a>`)
-
-        more.replaceWith(link)
-        container.classList.remove('has-more')
+        prev.disabled = container.scrollLeft <= 2
+        next.disabled = container.scrollLeft >= max - 2
 
     }
 
-    let loading = false
+    const update = () => {
+
+        const left = repos.length - shown
+
+        bar.querySelector('[data-repos-count]').textContent = `${shown} de ${repos.length} repositórios`
+        bar.querySelector('[data-repos-meter]').style.width = `${shown / repos.length * 100}%`
+
+        if(button){
+            button.hidden = left <= 0
+            if(label) label.textContent = `Carregar mais ${Math.min(BATCH, left)}`
+        }
+
+        updateArrows()
+
+    }
 
     const loadNext = async ({ scroll = false } = {}) => {
 
         if(loading || shown >= repos.length) return
 
         loading = true
-        more.classList.add('is-loading')
+        button?.classList.add('is-loading')
+        if(button) button.disabled = true
 
         const batch = repos.slice(shown, shown + BATCH)
 
@@ -58,41 +85,61 @@ const mount = async (container, repos) => {
             card.removeAttribute('data-reveal')
             card.style.setProperty('--i', index)
             card.classList.add('enter')
-            more.before(card)
+            container.append(card)
 
         })
 
         shown += batch.length
         loading = false
-        more.classList.remove('is-loading')
+        button?.classList.remove('is-loading')
+        if(button) button.disabled = false
 
-        // Clicou no "ver mais": rola a faixa até os novos (só na horizontal)
+        update()
+
+        // Pelo botão: rola a faixa até os novos (só na horizontal)
         if(scroll && !isFirst){
             const delta = cards[0].getBoundingClientRect().left - container.getBoundingClientRect().left
             container.scrollTo({ left: container.scrollLeft + delta - 2, behavior: 'smooth' })
         }
 
-        const left = repos.length - shown
-
-        if(left <= 0) return finish()
-
-        more.querySelector('[data-repos-left]').textContent = `+${left} repositório${left > 1 ? 's' : ''}`
+        watchEnd(cards[cards.length - 1])
 
     }
 
-    container.replaceChildren(more)
-    container.classList.add('has-more')
-    more.addEventListener('click', () => loadNext({ scroll: true }))
+    // Rolou a faixa até o último card: carrega a próxima leva sozinho
+    const watchEnd = (card) => {
+
+        lastObserver?.disconnect()
+
+        if(shown >= repos.length) return
+
+        lastObserver = new IntersectionObserver(([entry]) => {
+
+            if(entry.isIntersecting && container.scrollLeft > 0) loadNext()
+
+        }, { root: container, threshold: .6 })
+
+        lastObserver.observe(card)
+
+    }
+
+    const page = (direction) => {
+
+        const card = container.querySelector('.repo')
+        const step = card ? card.getBoundingClientRect().width + 20 : container.clientWidth * .8
+
+        container.scrollBy({ left: direction * step * 2, behavior: 'smooth' })
+
+    }
+
+    container.replaceChildren()
+    button?.addEventListener('click', () => loadNext({ scroll: true }))
+    prev.addEventListener('click', () => page(-1))
+    next.addEventListener('click', () => page(1))
+    container.addEventListener('scroll', updateArrows, { passive: true })
+    window.addEventListener('resize', updateArrows)
 
     await loadNext()
-
-    // Rolou a faixa até o fim: carrega a próxima leva sozinho
-    // (só depois de a pessoa rolar; senão o card "ver mais" meio visível já disparava)
-    new IntersectionObserver(([entry]) => {
-
-        if(entry.isIntersecting && container.scrollLeft > 0 && more.isConnected) loadNext()
-
-    }, { root: container, threshold: .6 }).observe(more)
 
     enableDrag(container)
 

@@ -4,7 +4,7 @@
         "name": "Gabriel Eduardo",
         "service": "Calculadora Tributaria",
         "stars": 5,
-        "message": "Curti demais o sistema que o <i><strong>Ádrian</strong></i> fez pra mim. A Calculadora de crédito tributário funciona perfeitamente e foram super atenciosos durante todo o projeto. Parabéns pelo trabalho!",
+        "message": "Curti demais o sistema. A <i><strong>Calculadora de crédito tributário</strong></i> funciona perfeitamente e o atendimento foi atencioso do começo ao fim do projeto. Parabéns pelo trabalho!",
         "status": true
     },
     {
@@ -12,7 +12,7 @@
         "name": "Jhonzzera",
         "service": "Features para portfólio",
         "stars": 5,
-        "message": "Ao contratar os serviços do <i><strong>Ádrian</strong></i>, contei tudo o que precisava ser personalizado na minha página do <i><strong>WordPress</strong></i> e rapidamente fui respondido, marcamos uma reunião onde foi entendido tudo o que seria feito e o trabalho foi concluído em 3 dias, muito mais rápido do que eu imaginava, parabéns a equipe! Super recomendo.",
+        "message": "Contei tudo o que precisava ser personalizado na minha página do <i><strong>WordPress</strong></i> e logo tive retorno. Marcamos uma reunião, ficou tudo bem entendido e o trabalho foi concluído em 3 dias, muito mais rápido do que eu imaginava. Super recomendo!",
         "status": true
     },
     {
@@ -20,7 +20,7 @@
         "name": "Samuel Barbera",
         "service": "Site para bot Discord",
         "stars": 5,
-        "message": "O site do bot ficou foda, tá funcionando tudo certinho! 🤙",
+        "message": "O site do bot ficou foda, tá funcionando tudo certinho! Mostra os comandos e o que o bot faz de um jeito fácil de entender, e o pessoal do servidor curtiu bastante. Resposta rápida e tudo que eu pedi foi ajustado sem enrolação. Valeu demais! 🤙",
         "status": true
     },
     {
@@ -28,7 +28,7 @@
         "name": "Tiago Hierath",
         "service": "Landing Page",
         "stars": 5,
-        "message": "Impecável qualidade e tempo de entrega do serviço. Isso me trouxe um retorno sobre investimento muito bom. Atendimento super tranquilo e direto ao ponto. Com certeza eu recomendo e no futuro, se possível, voltaria a contratar seus serviços.",
+        "message": "Impecável qualidade e tempo de entrega do serviço. Isso me trouxe um retorno sobre investimento muito bom. Atendimento super tranquilo e direto ao ponto. Com certeza eu recomendo e, no futuro, voltaria a contratar.",
         "status": true
     },
     {
@@ -41,13 +41,20 @@
         "status": true
     },
     {
-        "avatar": "./assets/img/clients/mailton_carvalho.webp",
-        "avatarStyle": "logo",
+        "avatar": "./assets/img/clients/mailton_carvalho.jpg",
         "name": "Mailton Carvalho Advocacia",
         "service": "Landing page + sistema interno",
         "url": "https://lp.mailtoncarvalhoadv.com.br/",
         "stars": 5,
         "message": "A landing page transmite exatamente a seriedade que um escritório de advocacia precisa e facilita o primeiro contato de quem procura a gente. Além dela, o <i><strong>sistema interno</strong></i> reuniu a gestão dos clientes num lugar só e organizou de vez a rotina do escritório. Trabalho sério, bem feito e atento a cada detalhe.",
+        "status": true
+    },
+    {
+        "avatar": "./assets/img/clients/wcar.jpg",
+        "name": "Wcar",
+        "service": "App de mobilidade urbana",
+        "stars": 5,
+        "message": "Tirar o <i><strong>Wcar</strong></i> do papel foi uma experiência incrível. O app ficou do jeito que eu imaginava: simples de usar, com o mapa, as categorias de corrida e os preços aparecendo na hora, e chegou publicado na <i><strong>App Store</strong></i> e no <i><strong>Google Play</strong></i>. Minhas ideias foram entendidas com paciência e viraram algo real. Recomendo de olhos fechados!",
         "status": true
     }
 ]

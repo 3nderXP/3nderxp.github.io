@@ -108,7 +108,14 @@ const setupSkills = async (section, categories, projects) => {
         Promise.all(categories.map((category, index) => renderOverview(category, index, projects))),
     ])
 
-    wrapper.innerHTML = skillsView.join('')
+    // Card da introdução no topo: dá pra voltar pra ela sem tirar o mouse da seção
+    const introCard = `<div class="skill intro-skill" tabindex="0" data-skill="intro">
+        <h1 class="title">Introdução<svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg></h1>
+        <p class="description">Quem sou, como trabalho e os números até aqui.</p>
+        <p class="intro-cmd"><span class="user">adrian@portfolio</span>:~$ whoami --stats</p>
+    </div>`
+
+    wrapper.innerHTML = introCard + skillsView.join('')
     wrapper.classList.add('loaded')
     wrapper.querySelectorAll('.is-clone').forEach(clone => clone.setAttribute('aria-hidden', 'true'))
 
@@ -124,11 +131,15 @@ const setupSkills = async (section, categories, projects) => {
 
         current = id
 
+        // Só o card sob o mouse fica ativo; fora da seção (null) nenhum fica
         wrapper.querySelectorAll('.skill').forEach(skill => {
             skill.classList.toggle('active', skill.dataset.skill === id)
         })
 
+        // "intro" (o card) e null (saiu da seção) mostram a mesma introdução: não reanima à toa
         const view = views.get(id) || intro
+
+        if(panel.firstElementChild === view) return
 
         view.classList.remove('enter')
         void view.offsetWidth

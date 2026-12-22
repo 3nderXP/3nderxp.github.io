@@ -10,6 +10,7 @@ import Previews from './previews.js'
 import ReviewsNav from './reviews-nav.js'
 import Voxels from './voxels.js'
 import Repos from './repos.js'
+import SixSeven from './six-seven.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
@@ -35,6 +36,7 @@ const fetchJSON = async (name) => {
 }
 
 const projectsPromise = fetchJSON('projects')
+const sitesPromise = fetchJSON('sites').then(data => data.sites || {}).catch(() => ({}))
 const skillsPromise = fetchJSON('skills')
 const techsPromise = skillsPromise.then(Sections.techLookup).catch(() => new Map())
 
@@ -44,6 +46,7 @@ skillsPromise.catch(() => {})
 
 Terrain.mountTerrain(document.querySelector('[data-terrain]'))
 Voxels.mount(document.querySelectorAll('canvas.voxel'))
+SixSeven.mount()
 
 document.querySelectorAll('[data-current-year]').forEach(element => {
     element.textContent = new Date().getFullYear()
@@ -178,7 +181,7 @@ async function renderProjects() {
 
         await Sections.renderProjects(projectsContainer, projects, techs)
 
-        Previews.mount(projectsContainer)
+        Previews.mount(projectsContainer, await sitesPromise)
         Voxels.mount(projectsContainer.querySelectorAll('canvas.voxel'))
 
         // Clique numa tech do projeto leva pro overview dessa stack

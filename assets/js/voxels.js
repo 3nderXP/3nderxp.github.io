@@ -7,7 +7,7 @@
  * Depois de desenhar, cada pixel é "encaixado" na paleta, pra não sobrar borda borrada.
  *
  * Uso: <canvas class="voxel" data-voxel="icosa|octa|tetra|cube|sun|logo" data-tone="pink|cyan"></canvas>
- * (logo: data-text com o texto, em letras de pixel extrudadas)
+ * (logo: data-text com o texto, em letras de pixel extrudadas; 67: as duas mãos do meme; ball: bola de basquete)
  */
 
 const PIXEL = 4
@@ -166,6 +166,8 @@ const FONT = {
     I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
     R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
     T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+    6: ['01110', '10000', '10000', '11110', '10001', '10001', '01110'],
+    7: ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
     X: ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
     ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
 }
@@ -336,11 +338,302 @@ const mountLogo = (canvas) => {
 
 }
 
+// ---------- 67 ----------
+
+/**
+ * Mão em concha de palma pra cima, vista de lado (punho à esquerda, dedos pra direita
+ * com as pontas curvadas pra cima e o polegar levantado), como no gesto do meme.
+ * H palma iluminada, 1 pele, s sombra, C/c punho da manga.
+ */
+const HAND = [
+    '............H.H.H..',
+    '...........H1H1H1H.',
+    'CCC...HH..H1111111s',
+    'Ccc..H11HH1HHHHHH1s',
+    'CccHH111H1HHHHHHH1s',
+    'Ccc1111111HHHHHH11s',
+    'Ccc111111111111111.',
+    'Ccc11111111111111s.',
+    'Ccc.sss11111111ss..',
+    'CCC....ssssssss....',
+]
+
+const HAND_COLORS = { H: '#ffe0c7', 1: '#ffb48f', s: '#d9736e', C: '#2de2e6', c: '#1f97c4' }
+const HAND_SIDE = ['#a2405e', '#4a1150']
+
+const mirror = (rows) => rows.map(row => [...row].reverse().join(''))
+
+/**
+ * O "six seven": duas mãos subindo e descendo alternadas (como quem pesa algo),
+ * com o 6 indo junto da esquerda e o 7 junto da direita.
+ * Mouse em cima acelera; clique faz os números pularem.
+ */
+const mountSixSeven = (canvas) => {
+
+    const context = canvas.getContext('2d')
+    const DEPTH = 2
+    const COLUMNS = 19 + 2 + 10 + 2 + 10 + 2 + 19
+    const ROWS = 14
+    const AMPLITUDE = 1.6
+
+    // Cada peça: grade, coluna/linha onde começa, escala, lado (-1 esquerda, 1 direita) e se é número.
+    // Os números saem em escala 2 pra aparecerem do tamanho das mãos.
+    const pieces = [
+        { rows: HAND, x: 0, y: 4, scale: 1, side: -1 },
+        { rows: FONT[6], x: 21, y: 0, scale: 2, side: -1, digit: true },
+        { rows: FONT[7], x: 33, y: 0, scale: 2, side: 1, digit: true },
+        { rows: mirror(HAND), x: 45, y: 4, scale: 1, side: 1 },
+    ]
+
+    let width = 0
+    let height = 0
+
+    const state = { time: 0, speed: 1, targetSpeed: 1, jump: 0, velocity: 0 }
+
+    const resize = () => {
+
+        const nextWidth = Math.max(48, Math.round(canvas.clientWidth / PIXEL))
+        const nextHeight = Math.max(16, Math.round(canvas.clientHeight / PIXEL))
+
+        if(nextWidth === width && nextHeight === height) return
+
+        width = canvas.width = nextWidth
+        height = canvas.height = nextHeight
+
+    }
+
+    const render = () => {
+
+        resize()
+        context.clearRect(0, 0, width, height)
+
+        const size = Math.max(1, Math.floor(Math.min(width * .94 / (COLUMNS + DEPTH), height * .9 / (ROWS + AMPLITUDE * 2 + DEPTH))))
+        const startX = Math.round((width - COLUMNS * size) / 2)
+        const startY = Math.round((height - ROWS * size) / 2)
+        const offset = Math.max(1, Math.round(size * .4))
+        const swing = Math.sin(state.time * 9)
+
+        const voxels = []
+
+        pieces.forEach(({ rows, x, y, scale, side, digit }) => {
+
+            const cell = size * scale
+
+            // Mãos em contrafase; os números vão junto, um pouco menos
+            const bob = swing * side * AMPLITUDE * size * (digit ? .7 : 1) - (digit ? state.jump * size : 0)
+
+            rows.forEach((row, line) => {
+
+                ;[...row].forEach((bit, column) => {
+
+                    if(bit === '.' || bit === '0') return
+
+                    voxels.push({
+                        x: startX + x * size + column * cell,
+                        y: Math.round(startY + y * size + line * cell + bob),
+                        size: cell,
+                        color: digit ? LOGO_FRONT[line] : HAND_COLORS[bit],
+                        top: line === 0 || rows[line - 1][column] === '.' || rows[line - 1][column] === '0',
+                        digit,
+                    })
+
+                })
+
+            })
+
+        })
+
+        for(let layer = DEPTH; layer >= 1; layer--){
+
+            voxels.forEach(({ x, y, size: cell, digit }) => {
+                context.fillStyle = digit ? LOGO_SIDE[layer === 1 ? 0 : 1] : HAND_SIDE[layer === 1 ? 0 : 1]
+                context.fillRect(x + offset * layer, y + offset * layer, cell, cell)
+            })
+
+        }
+
+        voxels.forEach(({ x, y, size: cell, color, top, digit }) => {
+
+            context.fillStyle = color
+            context.fillRect(x, y, cell, cell)
+
+            if(top && digit && cell >= 3){
+                context.fillStyle = LOGO_EDGE
+                context.fillRect(x, y, size, 1)
+            }
+
+        })
+
+    }
+
+    canvas.addEventListener('pointerenter', () => state.targetSpeed = 1.9)
+    canvas.addEventListener('pointerleave', () => state.targetSpeed = 1)
+    canvas.addEventListener('click', () => state.velocity = 14)
+
+    let frame = null
+    let last = 0
+
+    const tick = (now) => {
+
+        const delta = Math.min((now - last) / 1000, .05)
+
+        last = now
+        state.speed += (state.targetSpeed - state.speed) * Math.min(1, delta * 4)
+
+        if(!prefersReducedMotion) state.time += delta * state.speed
+
+        state.velocity -= 45 * delta
+        state.jump = Math.max(0, state.jump + state.velocity * delta)
+        if(state.jump === 0) state.velocity = Math.max(state.velocity, 0)
+
+        render()
+        frame = requestAnimationFrame(tick)
+
+    }
+
+    new IntersectionObserver(([entry]) => {
+
+        if(entry.isIntersecting && !frame){
+            last = performance.now()
+            frame = requestAnimationFrame(tick)
+        } else if(!entry.isIntersecting){
+            cancelAnimationFrame(frame)
+            frame = null
+        }
+
+    }).observe(canvas)
+
+    render()
+
+    return { nudge: () => {}, jump: () => state.velocity = 14 }
+
+}
+
+// ---------- bola de basquete ----------
+
+const BALL_RAMP = ['#8a2f12', '#d4561f', '#f57a2e', '#ffab63']
+const BALL_SEAM = '#3a0f22'
+const BALL_RIM = '#2de2e6'
+
+/**
+ * Bola de basquete em pixel art girando: esfera sombreada pixel a pixel, com as costuras
+ * (equador, meridiano e as duas curvas laterais) acompanhando a rotação e um contorno
+ * ciano do lado direito, no clima synthwave. spin() dá um giro rápido.
+ */
+const mountBall = (canvas) => {
+
+    const context = canvas.getContext('2d')
+    const BALL_PIXEL = 3
+    const light = (() => {
+        const [x, y, z] = [-.55, -.6, .58]
+        const length = Math.hypot(x, y, z)
+        return [x / length, y / length, z / length]
+    })()
+
+    let size = 0
+    const state = { angle: 0, speed: 1.2, boost: 0 }
+
+    const render = () => {
+
+        const next = Math.max(12, Math.round(canvas.clientWidth / BALL_PIXEL))
+
+        if(next !== size) size = canvas.width = canvas.height = next
+
+        context.clearRect(0, 0, size, size)
+
+        const radius = size / 2 - .5
+        const center = size / 2
+        const seam = .75 / radius
+        const tilt = .45
+        const [cosA, sinA, cosT, sinT] = [Math.cos(state.angle), Math.sin(state.angle), Math.cos(tilt), Math.sin(tilt)]
+
+        for(let y = 0; y < size; y++){
+
+            for(let x = 0; x < size; x++){
+
+                const dx = (x + .5 - center) / radius
+                const dy = (y + .5 - center) / radius
+                const distance = dx * dx + dy * dy
+
+                if(distance > 1) continue
+
+                const dz = Math.sqrt(1 - distance)
+
+                // Ponto na superfície levado pro espaço da bola (gira em Y, inclina em X)
+                const x1 = dx * cosA - dz * sinA
+                const z1 = dx * sinA + dz * cosA
+                const y2 = dy * cosT - z1 * sinT
+                const z2 = dy * sinT + z1 * cosT
+
+                const isSeam = Math.abs(x1) < seam || Math.abs(y2) < seam || Math.abs(Math.abs(z2) - .74) < seam * .7
+
+                let color
+
+                if(isSeam){
+                    color = BALL_SEAM
+                } else {
+                    const shade = .3 + .7 * Math.max(0, dx * light[0] + dy * light[1] + dz * light[2])
+                    color = BALL_RAMP[Math.min(3, Math.floor(shade * 4.2))]
+                }
+
+                // Contorno neon do lado oposto à luz
+                if(distance > .78 && dx + dy * .3 > .45) color = BALL_RIM
+
+                context.fillStyle = color
+                context.fillRect(x, y, 1, 1)
+
+            }
+
+        }
+
+    }
+
+    let frame = null
+    let last = 0
+
+    const tick = (now) => {
+
+        const delta = Math.min((now - last) / 1000, .05)
+
+        last = now
+        state.boost *= Math.pow(.25, delta)
+
+        if(!prefersReducedMotion) state.angle += (state.speed + state.boost) * delta
+
+        render()
+        frame = requestAnimationFrame(tick)
+
+    }
+
+    new IntersectionObserver(([entry]) => {
+
+        if(entry.isIntersecting && !frame){
+            last = performance.now()
+            frame = requestAnimationFrame(tick)
+        } else if(!entry.isIntersecting){
+            cancelAnimationFrame(frame)
+            frame = null
+        }
+
+    }).observe(canvas)
+
+    render()
+
+    const api = { nudge: () => {}, spin: () => state.boost = 14 }
+
+    canvas.voxelBall = api
+
+    return api
+
+}
+
 // ---------- componente ----------
 
 const mountVoxel = (canvas) => {
 
     if(canvas.dataset.voxel === 'logo') return mountLogo(canvas)
+    if(canvas.dataset.voxel === '67') return mountSixSeven(canvas)
+    if(canvas.dataset.voxel === 'ball') return mountBall(canvas)
 
     const context = canvas.getContext('2d', { willReadFrequently: true })
     const tone = canvas.dataset.tone === 'cyan' ? 'cyan' : 'pink'

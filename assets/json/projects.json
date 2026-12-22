@@ -1,26 +1,12 @@
 [
     {
-        "name": "Elo CLI",
-        "category": "CLI · Open source",
-        "accent": "#5fd35f",
-        "description": "Aplicação de terminal em Bash que organiza mods, resource packs, shaders e configurações do Minecraft em instâncias separadas. Independente de launcher: interativa quando você quer um guia, scriptável quando quer velocidade.",
-        "image": "./assets/img/projects/elo-cli.png",
-        "site": "https://elo-cli.netlify.app/",
-        "link": "https://github.com/3nderXP/elo",
-        "stacks": [
-            "bash"
-        ],
-        "snapshot": "./assets/img/projects/live/elo-cli.jpg",
-        "snapshotDate": "2026-12-22"
-    },
-    {
         "name": "InstaJus",
         "category": "SaaS jurídico",
         "accent": "#b8f02c",
         "description": "Software jurídico vendido para escritórios de advocacia: busca as publicações da OAB no Diário de Justiça, separa o que tem prazo, organiza processos e funil de clientes, e atende no WhatsApp com agentes de IA. Cada escritório tem o próprio subdomínio; aqui aparece a landing page.",
         "image": "./assets/img/projects/live/instajus.jpg",
         "site": "https://home.instajus.com/",
-        "link": "https://instajus.com/",
+        "link": "#",
         "stacks": [
             "react",
             "tailwind",
@@ -38,6 +24,46 @@
         ],
         "snapshot": "./assets/img/projects/live/instajus.jpg",
         "snapshotDate": "2026-12-22"
+    },
+    {
+        "name": "Wcar",
+        "category": "App mobile · Mobilidade urbana",
+        "accent": "#2f5bff",
+        "description": "App de mobilidade urbana pra corridas, entregas e moto táxi, publicado na App Store e no Google Play. O passageiro escolhe o destino, vê a rota no mapa e compara as categorias (Comum, Confort, Moto táxi) com o preço na hora, além de cupons de desconto, sugestões e histórico de viagens; motoristas se cadastram pelo próprio app.",
+        "image": "./assets/img/projects/wcar_project.jpg",
+        "status": "offline",
+        "link": "#",
+        "stacks": []
+    },
+    {
+        "name": "Elo CLI",
+        "category": "CLI · Open source",
+        "accent": "#5fd35f",
+        "description": "Aplicação de terminal em Bash que organiza mods, resource packs, shaders e configurações do Minecraft em instâncias separadas. Independente de launcher: interativa quando você quer um guia, scriptável quando quer velocidade.",
+        "image": "./assets/img/projects/elo-cli.png",
+        "site": "https://elo-cli.netlify.app/",
+        "link": "https://github.com/3nderXP/elo",
+        "stacks": [
+            "bash"
+        ],
+        "snapshot": "./assets/img/projects/live/elo-cli.jpg",
+        "snapshotDate": "2026-12-22"
+    },
+    {
+        "name": "Trixer",
+        "category": "Em breve · Plataforma web · Ecossistema Matrix",
+        "accent": "#8b5cf6",
+        "description": "Diretório independente de comunidades do Matrix, tipo um Disboard do ecossistema: catálogo público de Spaces e Rooms com busca, categorias, tags e página própria pra cada comunidade, com entrada direta via matrix.to. Qualquer pessoa divulga a sua, com moderação e proteção contra spam, sem depender de um homeserver específico. Código privado; ainda em planejamento.",
+        "visual": "voxel",
+        "status": "soon",
+        "link": "#",
+        "stacks": [
+            "svelte",
+            "php",
+            "mysql",
+            "mariadb",
+            "netlify"
+        ]
     },
     {
         "name": "Infinity Multi Market",
@@ -61,6 +87,21 @@
         "description": "Plataforma de streaming de animes com destaque rotativo na home, catálogo por popularidade e novidades, e área de login.",
         "image": "./assets/img/projects/era_animes_online_project.png",
         "link": "https://www.eraanimes.online",
+        "stacks": [
+            "html",
+            "css",
+            "js",
+            "php",
+            "mysql"
+        ]
+    },
+    {
+        "name": "San Hosting",
+        "category": "Site institucional",
+        "accent": "#1e7bff",
+        "description": "Site de empresa de hospedagem de sites e servidores de jogos, com planos de hospedagem, Cloud & VPS e acesso à área do cliente.",
+        "image": "./assets/img/projects/san_hosting_project.png",
+        "link": "https://sanhosting.com.br/",
         "stacks": [
             "html",
             "css",
@@ -97,48 +138,5 @@
         ],
         "snapshot": "./assets/img/projects/live/nails-design.jpg",
         "snapshotDate": "2026-12-22"
-    },
-    {
-        "name": "Gravity",
-        "category": "Landing page",
-        "accent": "#c026ff",
-        "description": "Landing page de vendas com visual gamer, ilustrações em destaque e navegação por produtos, requisitos e vídeos.",
-        "image": "./assets/img/projects/gravity_project.png",
-        "link": "#",
-        "stacks": [
-            "html",
-            "css"
-        ]
-    },
-    {
-        "name": "San Hosting",
-        "category": "Site institucional",
-        "accent": "#1e7bff",
-        "description": "Site de empresa de hospedagem de sites e servidores de jogos, com planos de hospedagem, Cloud & VPS e acesso à área do cliente.",
-        "image": "./assets/img/projects/san_hosting_project.png",
-        "link": "https://sanhosting.com.br/",
-        "stacks": [
-            "html",
-            "css",
-            "js",
-            "php",
-            "mysql"
-        ]
-    },
-    {
-        "name": "Trixer",
-        "category": "Em breve · Plataforma web · Ecossistema Matrix",
-        "accent": "#8b5cf6",
-        "description": "Diretório independente de comunidades do Matrix, tipo um Disboard do ecossistema: catálogo público de Spaces e Rooms com busca, categorias, tags e página própria pra cada comunidade, com entrada direta via matrix.to. Qualquer pessoa divulga a sua, com moderação e proteção contra spam, sem depender de um homeserver específico. Código privado; ainda em planejamento.",
-        "visual": "voxel",
-        "status": "soon",
-        "link": "#",
-        "stacks": [
-            "svelte",
-            "php",
-            "mysql",
-            "mariadb",
-            "netlify"
-        ]
     }
 ]

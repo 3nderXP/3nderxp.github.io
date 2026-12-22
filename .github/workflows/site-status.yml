@@ -1,0 +1,45 @@
+name: Status dos sites
+
+# Atualiza assets/json/sites.json (código HTTP do endereço público de cada projeto)
+# com scripts/site-status.py. O front usa pra marcar como "fora do ar" o que dá 404.
+on:
+  push:
+    branches: [master]
+    paths:
+      - assets/json/projects.json
+      - scripts/site-status.py
+  schedule:
+    # Todo dia, 07:00 UTC
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: portfolio-data
+  cancel-in-progress: false
+
+jobs:
+  site-status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir sites
+        run: python3 scripts/site-status.py
+
+      - name: Commitar
+        run: |
+          git add assets/json/sites.json
+          if git diff --cached --quiet; then
+            echo "Nada mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(projects): atualiza status dos sites"
+          git pull --rebase
+          git push

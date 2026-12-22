@@ -1,0 +1,33 @@
+{
+    "checkedAt": "2026-12-22T07:34:52Z",
+    "sites": {
+        "https://3nderxp.github.io/nails_design/": {
+            "code": 200,
+            "online": true
+        },
+        "https://cursohierath.netlify.app/": {
+            "code": 404,
+            "online": false
+        },
+        "https://elo-cli.netlify.app/": {
+            "code": 200,
+            "online": true
+        },
+        "https://home.instajus.com/": {
+            "code": 200,
+            "online": true
+        },
+        "https://sanhosting.com.br/": {
+            "code": 0,
+            "online": false
+        },
+        "https://www.eraanimes.online": {
+            "code": 0,
+            "online": false
+        },
+        "https://www.infinitymultimarket.com.br/": {
+            "code": 0,
+            "online": false
+        }
+    }
+}

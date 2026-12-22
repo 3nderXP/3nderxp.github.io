@@ -648,7 +648,8 @@ p{
 #content .skills .left-content .wrapper .skill:hover,
 #content .skills .left-content .wrapper .skill.active{
     transform: perspective(1000px) translateZ(50px);
-    box-shadow:  0 15px 120px var(--cor-destaque-transparente), inset 0 0 0 1px var(--cor-destaque);
+    /* Sem contorno extra: ficam só as bordas laterais que o card já tem */
+    box-shadow: 0 15px 120px var(--cor-destaque-transparente);
     background-color: #1d0845;
     z-index: 2;
     outline: none;
@@ -1854,55 +1855,100 @@ p{
 
 }
 
-/* Card "ver mais": ocupa as 2 linhas no fim da faixa */
-#content .github .repo-more {
-    grid-row: span 2;
+/* Barra em cima da faixa: quantos estão na tela + setas */
+#content .github .repos-bar {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 0;
-    font-family: var(--font-display);
-    color: var(--cor-texto);
-    border: 1px dashed rgba(255, 60, 172, .5);
-    cursor: pointer;
-    text-align: center;
+    justify-content: space-between;
+    gap: 20px;
+    width: 100%;
+    margin-bottom: -6px;
 }
 
-#content .github .repo-more .plus {
-    display: grid;
-    place-items: center;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    font-size: 30px;
-    color: var(--cor-destaque);
-    border: 1px solid rgba(255, 60, 172, .6);
-    box-shadow: var(--neon-glow);
-    transition: transform .3s ease;
-}
-
-#content .github .repo-more:hover .plus {
-    transform: scale(1.1) rotate(90deg);
-}
-
-#content .github .repo-more.is-end:hover .plus {
-    transform: scale(1.1);
-}
-
-#content .github .repo-more .label {
-    font-size: 13pt;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-}
-
-#content .github .repo-more .hint {
+#content .github .repos-count {
+    display: flex;
+    align-items: center;
+    gap: 14px;
     font-size: 9pt;
     color: var(--cor-texto-2);
 }
 
-#content .github .repo-more.is-loading .plus {
+#content .github .repos-meter {
+    position: relative;
+    width: 120px;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .1);
+    overflow: hidden;
+}
+
+#content .github .repos-meter b {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: linear-gradient(90deg, var(--cor-destaque), var(--cor-ciano));
+    box-shadow: 0 0 8px var(--cor-destaque);
+    transition: width .5s ease;
+}
+
+#content .github .repos-arrows {
+    display: flex;
+    gap: 10px;
+}
+
+#content .github .repos-arrows .nav {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 18pt;
+    line-height: 1;
+    color: var(--cor-texto);
+    background: rgba(17, 5, 42, .6);
+    border: 1px solid rgba(255, 60, 172, .5);
+    cursor: pointer;
+    transition: .3s ease;
+}
+
+#content .github .repos-arrows .nav:hover:not(:disabled) {
+    background: var(--cor-destaque);
+    box-shadow: var(--neon-glow);
+}
+
+#content .github .repos-arrows .nav:disabled {
+    opacity: .3;
+    cursor: default;
+}
+
+/* Embaixo: carregar mais (ação na página) x todos no GitHub (sai do site) */
+#content .github .repos-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+}
+
+#content .github .repos-actions [data-repos-more] {
+    cursor: pointer;
+    font-family: var(--font-display);
+}
+
+#content .github .repos-actions [data-repos-more][hidden] {
+    display: none;
+}
+
+#content .github .repos-actions [data-repos-more] .plus {
+    font-size: 15pt;
+    line-height: 0;
+}
+
+#content .github .repos-actions [data-repos-more].is-loading .plus {
     animation: spin 1s linear infinite;
+}
+
+#content .github .repos-actions [data-repos-more]:disabled {
+    opacity: .7;
+    cursor: progress;
 }
 
 @keyframes spin {
@@ -2088,8 +2134,8 @@ p{
         grid-template-rows: auto;
     }
 
-    #content .github .repo-more {
-        grid-row: auto;
+    #content .github .repos-arrows {
+        display: none;
     }
 
     .project-panel {
@@ -3048,7 +3094,7 @@ p{
 @keyframes skill-flash {
 
     0%, 40% {
-        box-shadow: 0 0 0 2px var(--cor-destaque), 0 0 40px rgba(255, 60, 172, .5);
+        box-shadow: 0 0 40px rgba(255, 60, 172, .5);
     }
 
 }
@@ -3067,4 +3113,160 @@ p{
         cursor: grab;
     }
 
+}
+
+/* ---------- 67: bola de basquete quicando em cima do card de contato + easter egg ---------- */
+
+#content .contact .ball-secret {
+    position: absolute;
+    left: 64px;
+    bottom: calc(100% - 2px);
+    z-index: 2;
+    width: 66px;
+    height: 66px;
+    cursor: pointer;
+    opacity: .8;
+    transition: opacity .3s ease;
+}
+
+#content .contact .ball-secret:hover {
+    opacity: 1;
+}
+
+#content .contact .ball-secret .voxel.ball {
+    position: absolute;
+    inset: 0;
+    top: auto;
+    width: 100%;
+    height: 100%;
+    translate: none;
+    cursor: pointer;
+    filter: drop-shadow(0 0 8px rgba(255, 140, 50, .45));
+    animation: ball-bounce 1.8s cubic-bezier(.5, 0, .5, 1) infinite;
+}
+
+#content .contact .ball-secret .ball-shadow {
+    position: absolute;
+    left: 15%;
+    right: 15%;
+    bottom: -3px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, .55);
+    filter: blur(2px);
+    animation: ball-shadow 1.8s cubic-bezier(.5, 0, .5, 1) infinite;
+}
+
+/* Clique: quica rápido umas vezes (o 67 aparece junto) */
+#content .contact .ball-secret.is-dribbling .voxel.ball,
+#content .contact .ball-secret.is-dribbling .ball-shadow {
+    animation-duration: .32s;
+}
+
+@keyframes ball-bounce {
+
+    0%, 100% {
+        transform: translateY(0) scale(1.08, .92);
+    }
+
+    12% {
+        transform: translateY(-4px) scale(1);
+    }
+
+    50% {
+        transform: translateY(-26px);
+    }
+
+}
+
+@keyframes ball-shadow {
+
+    0%, 100% {
+        transform: scaleX(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scaleX(.55);
+        opacity: .4;
+    }
+
+}
+
+@media (max-width: 1100px) {
+
+    #content .contact .ball-secret {
+        width: 44px;
+        height: 44px;
+        left: 32px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #content .contact .ball-secret .voxel.ball,
+    #content .contact .ball-secret .ball-shadow {
+        animation: none;
+    }
+
+}
+
+.sixseven-pop {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 999;
+    width: min(640px, 94vw);
+    translate: -50% 0;
+    pointer-events: none;
+    animation: sixseven-in .45s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+
+.sixseven-pop.is-leaving {
+    animation: sixseven-out .5s ease-in both;
+}
+
+.sixseven-pop .voxel.sixseven {
+    position: static;
+    width: 100%;
+    height: 230px;
+    aspect-ratio: auto;
+    translate: none;
+    filter: drop-shadow(0 0 18px rgba(255, 60, 172, .6));
+}
+
+@keyframes sixseven-in {
+
+    from {
+        transform: translateY(110%);
+    }
+
+}
+
+@keyframes sixseven-out {
+
+    to {
+        transform: translateY(110%);
+        opacity: 0;
+    }
+
+}
+
+/* ---------- Stacks: card da introdução ---------- */
+
+#content .skills .left-content .wrapper .skill.intro-skill {
+    gap: 8px;
+    padding-top: 32px;
+    padding-bottom: 32px;
+}
+
+#content .skills .left-content .wrapper .skill.intro-skill .intro-cmd {
+    margin-top: 6px;
+    font-size: 9pt;
+    color: var(--cor-texto-2);
+}
+
+#content .skills .left-content .wrapper .skill.intro-skill .intro-cmd .user {
+    color: var(--cor-ciano);
 }
