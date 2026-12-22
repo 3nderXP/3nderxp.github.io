@@ -25,10 +25,17 @@
 
 }
 
+/* Chão anda por transform (a placa de vídeo só desliza a grade já desenhada). Com
+   background-position o navegador redesenhava o chão inteiro a cada quadro. Um quadrado da
+   grade por ciclo: o loop fecha sem emenda. */
 @keyframes grid-move {
 
+    from {
+        transform: rotateX(75deg) translateY(0);
+    }
+
     to {
-        background-position: 0 var(--grid-size);
+        transform: rotateX(75deg) translateY(var(--grid-size));
     }
 
 }
@@ -427,6 +434,7 @@ p{
     transform: rotateX(75deg);
     transform-origin: bottom center;
     animation: grid-move 1.2s linear infinite;
+    will-change: transform;
 }
 
 .synth-bg .floor::after {
