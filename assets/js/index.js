@@ -21,6 +21,7 @@ const reviewsStage = document.querySelector('[data-reviews-stage]')
 
 const projectsContainer = document.querySelector('[data-projects]')
 const servicesContainer = document.querySelector('[data-services]')
+const companiesContainer = document.querySelector('[data-companies]')
 const processSection = document.querySelector('#processo')
 const reposContainer = document.querySelector('[data-repos]')
 const navbar = document.querySelector('#navbar')
@@ -76,7 +77,7 @@ window.addEventListener('load', async () => {
     }
 
     // Seções que mudam a altura da página renderizam juntas; as animações de scroll vêm depois
-    await Promise.all([renderServices(), renderProjects(), renderProcess(), renderReviews()])
+    await Promise.all([renderCompanies(), renderServices(), renderProjects(), renderProcess(), renderReviews()])
 
     Animations.hero(document.querySelector('#header'))
     Animations.projects(projectsContainer)
@@ -219,6 +220,20 @@ async function renderServices() {
 
     } catch (error) {
         console.error('Error loading services:', error)
+    }
+
+}
+
+async function renderCompanies() {
+
+    if(!companiesContainer) return
+
+    try {
+
+        await Sections.renderCompanies(companiesContainer, await fetchJSON('companies'))
+
+    } catch (error) {
+        console.error('Error loading companies:', error)
     }
 
 }

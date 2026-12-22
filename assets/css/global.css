@@ -1007,35 +1007,214 @@ p{
     animation: blink 1s steps(1) infinite;
 }
 
-#content .companies .wrapper{
+#content .companies {
+    gap: 36px;
+}
+
+#content .companies .companies-head {
     display: flex;
-    justify-content: center;
     align-items: center;
+    gap: 20px;
+}
+
+#content .companies .companies-head .line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 60, 172, .55), rgba(45, 226, 230, .4));
+}
+
+#content .companies .companies-head .line:last-child {
+    background: linear-gradient(90deg, rgba(45, 226, 230, .4), rgba(255, 60, 172, .55), transparent);
+}
+
+#content .companies .companies-head .mini-title {
+    font-size: 9pt;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--cor-ciano);
+    text-shadow: var(--neon-glow-ciano);
+    white-space: nowrap;
+}
+
+/* Flex centralizado: com 4, 5... empresas a última linha fica no meio, sem buraco */
+#content .companies .wrapper {
+    display: flex;
     flex-wrap: wrap;
-    gap: 40px;
+    justify-content: center;
+    gap: 24px;
 }
 
-#content .companies .wrapper .companie{
+#content .companies .companie {
+    --corner: rgba(45, 226, 230, .5);
+    --radius: 14px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex: 0 1 calc((100% - 48px) / 3);
+    min-width: 240px;
+    min-height: 160px;
+    padding: 40px 24px 24px;
+    border: 1px solid rgba(255, 60, 172, .14);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(43, 10, 87, .35), rgba(11, 2, 32, .55));
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color .3s ease, transform .3s ease, box-shadow .3s ease;
+}
+
+/* Cantos de mira (HUD), por dentro do card: borda arredondada com só os 4 cantos visíveis */
+#content .companies .companie::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border: 1px solid var(--corner);
+    /* Interno menos arredondado que o card (metade), pra curva não ficar "inchada" */
+    border-radius: calc(var(--radius) / 2);
+    --arm: 18px;
+    mask:
+        linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
+        linear-gradient(#000 0 0) top right / var(--arm) var(--arm) no-repeat,
+        linear-gradient(#000 0 0) bottom left / var(--arm) var(--arm) no-repeat,
+        linear-gradient(#000 0 0) bottom right / var(--arm) var(--arm) no-repeat;
+    -webkit-mask:
+        linear-gradient(#000 0 0) top left / var(--arm) var(--arm) no-repeat,
+        linear-gradient(#000 0 0) top right / var(--arm) var(--arm) no-repeat,
+        linear-gradient(#000 0 0) bottom left / var(--arm) var(--arm) no-repeat,
+        linear-gradient(#000 0 0) bottom right / var(--arm) var(--arm) no-repeat;
+    opacity: .6;
+    transition: inset .3s ease, opacity .3s ease;
+    pointer-events: none;
+}
+
+#content .companies .companie:hover::before,
+#content .companies .companie:focus-visible::before {
+    inset: 6px;
+    opacity: 1;
+}
+
+/* Faixa de luz que varre o card no hover */
+#content .companies .companie::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 60, 172, .14) 50%, transparent 65%);
+    transform: translateX(-100%);
+    transition: transform .7s ease;
+    pointer-events: none;
+}
+
+#content .companies .companie .logo {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    cursor: pointer;
-    transition: .3s ease;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 18pt;
-    filter: saturate(0) brightness(30%);
+    gap: 14px;
+    height: 56px;
+    opacity: .5;
+    transition: opacity .3s ease, filter .3s ease;
 }
 
-#content .companies .wrapper .companie:hover{
-    filter: saturate(0) brightness(100%);
-}
-
-#content .companies .wrapper .companie img{
-    max-width: 140px;
-    height: 60px;
+#content .companies .companie img {
+    max-width: 190px;
+    height: 100%;
     object-fit: contain;
+}
+
+#content .companies .companie .wordmark {
+    font-family: var(--font-display);
+    font-size: 20pt;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: .5px;
+}
+
+/* Selo de relação, como uma aba na borda de cima */
+#content .companies .companie .relation {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 10px 4px;
+    border-radius: 0 0 8px 8px;
+    font-size: 7pt;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    white-space: nowrap;
+    color: var(--cor-destaque-2);
+    background: rgba(255, 60, 172, .12);
+    border: 1px solid rgba(255, 60, 172, .3);
+    border-top: 0;
+}
+
+#content .companies .companie .relation[data-relation="client"],
+#content .companies .companie .relation[data-relation="partner"] {
+    color: var(--cor-ciano);
+    background: rgba(45, 226, 230, .1);
+    border-color: rgba(45, 226, 230, .3);
+}
+
+#content .companies .companie .kind {
+    font-size: 8pt;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--cor-texto-2);
+    transition: color .3s ease;
+}
+
+#content .companies .companie:hover,
+#content .companies .companie:focus-visible {
+    --corner: var(--cor-ciano);
+    border-color: rgba(255, 60, 172, .55);
+    transform: translateY(-4px);
+    box-shadow: 0 18px 50px -20px rgba(255, 60, 172, .55);
+}
+
+#content .companies .companie:hover::after,
+#content .companies .companie:focus-visible::after {
+    transform: translateX(100%);
+}
+
+#content .companies .companie:hover .logo,
+#content .companies .companie:focus-visible .logo {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(255, 60, 172, .75));
+}
+
+#content .companies .companie:hover .kind,
+#content .companies .companie:focus-visible .kind {
+    color: var(--cor-destaque-2);
+}
+
+@media (max-width: 853px) {
+    #content .companies .wrapper {
+        gap: 14px;
+    }
+
+    #content .companies .companie {
+        flex-basis: 100%;
+        min-width: 0;
+        min-height: 120px;
+        padding: 36px 20px 20px;
+    }
+
+    #content .companies .companie .logo {
+        height: 44px;
+    }
+
+    #content .companies .companies-head .mini-title {
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #content .companies .companie,
+    #content .companies .companie::after {
+        transition: none;
+    }
 }
 
 @keyframes skeleton-loading {

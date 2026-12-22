@@ -1,0 +1,24 @@
+[
+    {
+        "name": "Nouscope",
+        "logo": "./assets/img/companies/nouscope-transparent.png",
+        "wordmark": true,
+        "kind": "Software · SaaS",
+        "relation": "own",
+        "url": "https://github.com/nouscope"
+    },
+    {
+        "name": "Infinity Multi Market",
+        "logo": "./assets/img/companies/infinitymultimarket.png",
+        "kind": "Marketplace",
+        "relation": "own",
+        "url": "#projetos"
+    },
+    {
+        "name": "Era Animes Online",
+        "logo": "./assets/img/companies/eraanimesonline.png",
+        "kind": "Streaming",
+        "relation": "own",
+        "url": "#projetos"
+    }
+]

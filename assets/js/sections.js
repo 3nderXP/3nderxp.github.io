@@ -195,6 +195,43 @@ const renderServices = async (container, services, techs) => {
 
 }
 
+/** Selo de relação com a empresa (companies.json: "relation") */
+const COMPANY_RELATIONS = {
+    own: 'Minha empresa',
+    client: 'Cliente',
+    partner: 'Parceira',
+}
+
+/**
+ * Empresas (assets/json/companies.json). Campos: name, logo, kind, url,
+ * relation (own | client | partner, opcional) e wordmark (true quando o logo é só ícone:
+ * escreve o nome do lado).
+ */
+const renderCompanies = async (container, companies) => {
+
+    const views = await Promise.all(companies.map(company => {
+
+        const url = company.url || '#'
+        const external = /^https?:\/\//.test(url)
+        const relation = COMPANY_RELATIONS[company.relation]
+
+        return View.render('components/companies/company', {
+            url: escapeHTML(url),
+            target: external ? ' target="_blank" rel="noopener"' : '',
+            name: escapeHTML(company.name),
+            logo: escapeHTML(company.logo),
+            alt: company.wordmark ? '' : escapeHTML(company.name),
+            wordmark: company.wordmark ? `<b class="wordmark">${escapeHTML(company.name)}</b>` : '',
+            kind: escapeHTML(company.kind || ''),
+            badge: relation ? `<span class="relation" data-relation="${escapeHTML(company.relation)}">${relation}</span>` : '',
+        })
+
+    }))
+
+    container.innerHTML = views.join('')
+
+}
+
 const renderProcess = async (container, steps) => {
 
     const views = await Promise.all(steps.map((step, index) => View.render('components/process/step', {
@@ -275,6 +312,7 @@ export default {
     renderReviews,
     renderProjects,
     renderServices,
+    renderCompanies,
     renderProcess,
     renderRepoCards,
 }
