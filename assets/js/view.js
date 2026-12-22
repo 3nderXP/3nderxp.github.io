@@ -2,7 +2,21 @@ import Config from './config.js'
 
 export default class View {
 
-    static async #getViewContent(view){
+    static #cache = new Map()
+
+    static #getViewContent(view){
+
+        if(!this.#cache.has(view)){
+
+            this.#cache.set(view, this.#fetchViewContent(view))
+
+        }
+
+        return this.#cache.get(view)
+
+    }
+
+    static async #fetchViewContent(view){
 
         try {
 
@@ -59,7 +73,7 @@ export default class View {
 
             const value = (vars[varsKeys[index]] != null ? vars[varsKeys[index]] : '')
             
-            viewContent = viewContent.replaceAll(key, value)
+            viewContent = viewContent.replaceAll(key, () => value)
 
         })
         

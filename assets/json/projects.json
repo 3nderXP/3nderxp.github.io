@@ -1,51 +1,96 @@
 [
     {
         "name": "Elo CLI",
-        "description": "CLI modular em Bash para gerenciar instâncias do Minecraft",
+        "category": "CLI · Open source",
+        "accent": "#5fd35f",
+        "description": "Aplicação de terminal em Bash que organiza mods, resource packs, shaders e configurações do Minecraft em instâncias separadas. Independente de launcher: interativa quando você quer um guia, scriptável quando quer velocidade.",
         "image": "./assets/img/projects/elo-cli.png",
         "link": "https://github.com/3nderXP/elo",
-        "stacks": ["bash"]
+        "stacks": [
+            "bash"
+        ]
     },
     {
         "name": "Infinity Multi Market",
-        "description": "Lorem ipsum dolor sit amet",
+        "category": "Marketplace",
+        "accent": "#a24bff",
+        "description": "Marketplace de cursos online com busca, categorias, vitrine de ofertas com descontos e área de conta para os alunos.",
         "image": "./assets/img/projects/infinity_multi_market_project.png",
         "link": "https://www.infinitymultimarket.com.br/",
-        "stacks": ["html", "css", "js", "php", "mysql"]
+        "stacks": [
+            "html",
+            "css",
+            "js",
+            "php",
+            "mysql"
+        ]
     },
     {
         "name": "Era Animes Online",
-        "description": "Lorem ipsum dolor sit amet",
+        "category": "Streaming",
+        "accent": "#1e88ff",
+        "description": "Plataforma de streaming de animes com destaque rotativo na home, catálogo por popularidade e novidades, e área de login.",
         "image": "./assets/img/projects/era_animes_online_project.png",
         "link": "https://www.eraanimes.online",
-        "stacks": ["html", "css", "js", "php", "mysql"]
+        "stacks": [
+            "html",
+            "css",
+            "js",
+            "php",
+            "mysql"
+        ]
     },
     {
         "name": "Curso Hierath",
-        "description": "Lorem ipsum dolor sit amet",
+        "category": "Landing page",
+        "accent": "#7c5cff",
+        "description": "Página de vendas para um curso de desenho, apresentando os módulos (anatomia artística, perspectiva e mais) com chamadas diretas para compra.",
         "image": "./assets/img/projects/hierath_project.png",
         "link": "https://cursohierath.netlify.app/",
-        "stacks": ["html", "css", "js"]
+        "stacks": [
+            "html",
+            "css",
+            "js"
+        ]
     },
     {
         "name": "Nails Design",
-        "description": "Lorem ipsum dolor sit amet",
+        "category": "Site institucional",
+        "accent": "#ff8a7a",
+        "description": "Site para estúdio de unhas, com apresentação dos serviços (mani & pedi, esmaltação, unha em gel e reparos) e chamada para agendamento.",
         "image": "./assets/img/projects/nails_design_project.png",
         "link": "https://3nderxp.github.io/nails_design/",
-        "stacks": ["html", "css", "js"]
+        "stacks": [
+            "html",
+            "css",
+            "js"
+        ]
     },
     {
         "name": "Gravity",
-        "description": "Lorem ipsum dolor sit amet",
+        "category": "Landing page",
+        "accent": "#c026ff",
+        "description": "Landing page de vendas com visual gamer, ilustrações em destaque e navegação por produtos, requisitos e vídeos.",
         "image": "./assets/img/projects/gravity_project.png",
         "link": "#",
-        "stacks": ["html", "css"]
+        "stacks": [
+            "html",
+            "css"
+        ]
     },
     {
         "name": "San Hosting",
-        "description": "Lorem ipsum dolor sit amet",
+        "category": "Site institucional",
+        "accent": "#1e7bff",
+        "description": "Site de empresa de hospedagem de sites e servidores de jogos, com planos de hospedagem, Cloud & VPS e acesso à área do cliente.",
         "image": "./assets/img/projects/san_hosting_project.png",
         "link": "https://sanhosting.com.br/",
-        "stacks": ["html", "css", "js", "php", "mysql"]
+        "stacks": [
+            "html",
+            "css",
+            "js",
+            "php",
+            "mysql"
+        ]
     }
 ]

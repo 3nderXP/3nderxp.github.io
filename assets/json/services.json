@@ -1,0 +1,66 @@
+[
+    {
+        "title": "Sites e landing pages",
+        "description": "Sites institucionais e páginas de venda rápidos, responsivos e pensados pra converter visitante em cliente.",
+        "icon": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M12 16v4\"/>",
+        "stacks": [
+            "html",
+            "css",
+            "js",
+            "wordpress"
+        ]
+    },
+    {
+        "title": "Sistemas web sob medida",
+        "description": "Painéis, áreas de cliente, marketplaces e plataformas moldadas pela regra do seu negócio, não o contrário.",
+        "icon": "<path d=\"M12 3 3 8l9 5 9-5-9-5z\"/><path d=\"m3 13 9 5 9-5\"/>",
+        "stacks": [
+            "php",
+            "symfony",
+            "mysql",
+            "js"
+        ]
+    },
+    {
+        "title": "APIs e integrações",
+        "description": "APIs bem estruturadas e integrações com serviços externos pra seus sistemas conversarem entre si.",
+        "icon": "<path d=\"M8 6 2 12l6 6M16 6l6 6-6 6\"/>",
+        "stacks": [
+            "nodejs",
+            "nestjs",
+            "express",
+            "php"
+        ]
+    },
+    {
+        "title": "Infra e deploy",
+        "description": "Servidores Linux, Docker, proxy reverso e CI/CD pra colocar seu projeto no ar e manter rodando.",
+        "icon": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"13\" width=\"18\" height=\"7\" rx=\"1.5\"/><path d=\"M7 7.5h.01M7 16.5h.01\"/>",
+        "stacks": [
+            "linux",
+            "docker",
+            "nginx",
+            "githubactions"
+        ]
+    },
+    {
+        "title": "Bots e automações",
+        "description": "Bots pra Discord, scripts e CLIs que tiram a tarefa repetitiva do seu caminho.",
+        "icon": "<rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"3\"/><path d=\"M12 4v4M9 13h.01M15 13h.01M9 17h6\"/>",
+        "stacks": [
+            "discordjs",
+            "nodejs",
+            "bash"
+        ]
+    },
+    {
+        "title": "Manutenção e performance",
+        "description": "Correções, melhorias e otimização de sites e bancos de dados que já existem.",
+        "icon": "<path d=\"M12 14l4-4\"/><path d=\"M3.5 18a9 9 0 1 1 17 0\"/>",
+        "stacks": [
+            "mysql",
+            "postgresql",
+            "php"
+        ]
+    }
+]

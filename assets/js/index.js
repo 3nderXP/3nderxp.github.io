@@ -1,6 +1,10 @@
 import Config from './config.js'
 import Utils from './utils.js'
 import View from './view.js'
+import Skills from './skills.js'
+import Sections from './sections.js'
+import Github from './github.js'
+import Animations from './animations.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
@@ -8,44 +12,64 @@ const customersReviewsContainer = document.querySelector('.customers-reviews .re
 
 let customersReviews
 
-const projectsContainer = document.querySelector('.projects .wrapper')
+const projectsContainer = document.querySelector('[data-projects]')
+const servicesContainer = document.querySelector('[data-services]')
+const processSection = document.querySelector('#processo')
+const reposContainer = document.querySelector('[data-repos]')
+const navbar = document.querySelector('#navbar')
+const skillsSection = document.querySelector('#stacks')
+const statsContainer = document.querySelector('[data-stats]')
+
+const fetchJSON = async (name) => {
+
+    const response = await fetch(`${Config.urlBase}/assets/json/${name}.json`)
+
+    if(!response.ok) throw new Error(`Failed to load ${name}.json (${response.status})`)
+
+    return response.json()
+
+}
+
+const projectsPromise = fetchJSON('projects')
+const skillsPromise = fetchJSON('skills')
+const techsPromise = skillsPromise.then(Sections.techLookup).catch(() => new Map())
+
+// Evita "unhandled rejection" antes do load: quem usa as promises trata o erro.
+projectsPromise.catch(() => {})
+skillsPromise.catch(() => {})
+
+document.querySelectorAll('[data-current-year]').forEach(element => {
+    element.textContent = new Date().getFullYear()
+})
 
 window.addEventListener('load', async () => {
 
-    if(projectsContainer){
+    if(skillsSection){
 
         try {
-            const skeletonCount = 4
-            const skeletonView = await View.render('components/projects/project/skeleton')
-            projectsContainer.innerHTML = skeletonView.repeat(skeletonCount)
 
-            const projects = await (await fetch(`${Config.urlBase}/assets/json/projects.json`)).json()
+            const [categories, projects] = await Promise.all([skillsPromise, projectsPromise.catch(() => [])])
 
-            const projectsView = await Promise.all(projects.map(async (project) => {
+            await Skills.setupSkills(skillsSection, categories, projects)
 
-                const techsView = await Promise.all(project.stacks.map(async (tech) => {
-                    return await View.render('components/projects/project/tech', { tech })
-                }))
-
-                return Utils.toHTML(await View.render('components/projects/project', {
-                    link: project.link || '#',
-                    name: project.name,
-                    image: project.image,
-                    techs: techsView.join('')
-                }))
-            }))
-
-            projectsContainer.classList.add('loaded')
-            projectsContainer.innerHTML = null
-            projectsView.forEach(projectView => projectsContainer.appendChild(projectView))
+            if(statsContainer) Skills.renderStats(statsContainer, categories, projects)
 
         } catch (error) {
-            console.error('Error loading projects:', error)
-            projectsContainer.classList.add('loaded')
-            projectsContainer.innerHTML = '<p class="error">Failed to load projects. Please try again later.</p>'
+            console.error('Error loading skills:', error)
+            skillsSection.querySelector('[data-skills]').innerHTML = '<p class="error">Failed to load skills. Please try again later.</p>'
         }
 
     }
+
+    // Seções que mudam a altura da página renderizam juntas; as animações de scroll vêm depois
+    await Promise.all([renderServices(), renderProjects(), renderProcess()])
+
+    Animations.hero(document.querySelector('#header'))
+    Animations.projects(projectsContainer)
+    Animations.process(processSection)
+    Animations.reveal(document.querySelectorAll('[data-reveal]'))
+
+    renderRepos()
 
     if(customersReviewsContainer){
 
@@ -104,6 +128,8 @@ window.addEventListener('load', async () => {
     
     }
     
+    Animations.refresh()
+
     if(menusHamburgueres.length > 0){
     
         menusHamburgueres.forEach((menu) => {
@@ -129,7 +155,6 @@ window.addEventListener('load', async () => {
     
             menu.addEventListener('click', () => {
     
-                console.log('click')
                 sidebar.classList.toggle('show')
     
             })
@@ -187,3 +212,98 @@ async function typingEffect(element, text, time = 50) {
     })
 
 }
+
+async function renderProjects() {
+
+    if(!projectsContainer) return
+
+    try {
+
+        const skeletonView = await View.render('components/projects/project/skeleton')
+        projectsContainer.innerHTML = skeletonView.repeat(2)
+
+        const [projects, techs] = await Promise.all([projectsPromise, techsPromise])
+
+        await Sections.renderProjects(projectsContainer, projects, techs)
+
+    } catch (error) {
+        console.error('Error loading projects:', error)
+        projectsContainer.classList.add('loaded')
+        projectsContainer.innerHTML = '<p class="error">Failed to load projects. Please try again later.</p>'
+    }
+
+}
+
+async function renderServices() {
+
+    if(!servicesContainer) return
+
+    try {
+
+        const [services, techs] = await Promise.all([fetchJSON('services'), techsPromise])
+
+        await Sections.renderServices(servicesContainer, services, techs)
+
+    } catch (error) {
+        console.error('Error loading services:', error)
+    }
+
+}
+
+async function renderProcess() {
+
+    if(!processSection) return
+
+    try {
+
+        await Sections.renderProcess(processSection.querySelector('[data-process]'), await fetchJSON('process'))
+
+    } catch (error) {
+        console.error('Error loading process:', error)
+    }
+
+}
+
+async function renderRepos() {
+
+    if(!reposContainer) return
+
+    try {
+
+        await Sections.renderRepos(reposContainer, await Github.getRepos())
+
+        Animations.reveal(reposContainer.querySelectorAll('[data-reveal]'))
+        Animations.refresh()
+
+    } catch (error) {
+        console.warn('Não foi possível carregar os repositórios do GitHub:', error)
+        reposContainer.innerHTML = '<p class="error">Não deu pra carregar os repositórios agora, mas eles estão todos no meu perfil.</p>'
+    }
+
+}
+
+// Navbar ganha fundo de vidro depois que a página desce
+const updateNavbar = () => navbar?.classList.toggle('scrolled', window.scrollY > 40)
+
+window.addEventListener('scroll', updateNavbar, { passive: true })
+updateNavbar()
+
+// Marca no menu a seção que está na tela
+const menuLinks = [...document.querySelectorAll('.menus .menu a[href^="#"]')]
+const sectionObserver = new IntersectionObserver((entries) => {
+
+    entries.filter(entry => entry.isIntersecting).forEach(entry => {
+
+        menuLinks.forEach(link => {
+            link.parentElement.classList.toggle('active', link.getAttribute('href') === `#${entry.target.id}`)
+        })
+
+    })
+
+}, { rootMargin: '-45% 0px -50% 0px' })
+
+new Set(menuLinks.map(link => link.getAttribute('href')))
+    .forEach(hash => {
+        const section = document.querySelector(hash)
+        if(section) sectionObserver.observe(section)
+    })

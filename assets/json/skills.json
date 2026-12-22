@@ -1,0 +1,312 @@
+[
+    {
+        "id": "dev",
+        "title": "Desenvolvimento",
+        "icon": "<path d=\"M24 10.935v2.131l-8 3.947v-2.23l5.64-2.783-5.64-2.79v-2.223l8 3.948zm-16 3.848l-5.64-2.783 5.64-2.79v-2.223l-8 3.948v2.131l8 3.947v-2.23zm7.047-10.783h-2.078l-4.011 16h2.073l4.016-16z\"/>",
+        "description": "Construo aplicações completas, do layout ao servidor, com foco em performance e boas práticas",
+        "overview": {
+            "title": "Do pixel ao servidor",
+            "subtitle": "Aplicações completas, pensadas pra durar",
+            "text": "Meu dia a dia é PHP e JavaScript. No back-end, construo APIs e sistemas com Symfony, Node.js, Express e NestJS, priorizando arquitetura bem estruturada e código sustentável no longo prazo. No front, interfaces responsivas com HTML, CSS e JS (ou jQuery e WordPress quando o projeto pede). E quando o assunto é tempo real, entra Socket.IO e bots com Discord.js.",
+            "highlights": [
+                "APIs e sistemas sob medida",
+                "Arquitetura de software e código limpo",
+                "Aplicações em tempo real com WebSockets",
+                "Bots e automações para Discord"
+            ]
+        },
+        "techs": [
+            {
+                "key": "php",
+                "name": "PHP",
+                "icon": "devicon-php-plain",
+                "color": "#777BB4"
+            },
+            {
+                "key": "js",
+                "name": "JavaScript",
+                "icon": "devicon-javascript-plain",
+                "color": "#F7DF1E"
+            },
+            {
+                "key": "html",
+                "name": "HTML5",
+                "icon": "devicon-html5-plain",
+                "color": "#E34F26"
+            },
+            {
+                "key": "css",
+                "name": "CSS3",
+                "icon": "devicon-css3-plain",
+                "color": "#1572B6"
+            },
+            {
+                "key": "symfony",
+                "name": "Symfony",
+                "icon": "devicon-symfony-original",
+                "color": "#8C8C8C"
+            },
+            {
+                "key": "composer",
+                "name": "Composer",
+                "icon": "devicon-composer-plain",
+                "color": "#f0e1c7"
+            },
+            {
+                "key": "npm",
+                "name": "npm",
+                "icon": "devicon-npm-plain",
+                "color": "#cb3837"
+            },
+            {
+                "key": "nodejs",
+                "name": "Node.js",
+                "icon": "devicon-nodejs-plain",
+                "color": "#339933"
+            },
+            {
+                "key": "express",
+                "name": "Express",
+                "icon": "devicon-express-original",
+                "color": "#FFFFFF"
+            },
+            {
+                "key": "nestjs",
+                "name": "NestJS",
+                "icon": "devicon-nestjs-plain",
+                "color": "#E0234E"
+            },
+            {
+                "key": "discordjs",
+                "name": "Discord.js",
+                "icon": "devicon-discordjs-plain",
+                "color": "#5865F2"
+            },
+            {
+                "key": "socketio",
+                "name": "Socket.IO",
+                "icon": "devicon-socketio-plain",
+                "color": "#25c2a0"
+            },
+            {
+                "key": "jquery",
+                "name": "jQuery",
+                "icon": "devicon-jquery-plain",
+                "color": "#0769AD"
+            },
+            {
+                "key": "wordpress",
+                "name": "WordPress",
+                "icon": "devicon-wordpress-plain",
+                "color": "#21759B"
+            }
+        ]
+    },
+    {
+        "id": "infra",
+        "title": "Infra & DevOps",
+        "icon": "<path d=\"M23 10.826v2.349c-1.562 0-3 1.312-3 2.857 0 2.181 1.281 5.968-6 5.968v-2.002c4.917 0 3.966-1.6 3.966-3.967 0-2.094 1.211-3.5 2.278-4.031-1.067-.531-2.278-1.438-2.278-3.312 0-2.372.94-4.692-3.966-4.686v-2.002c7.285 0 6 4.506 6 6.688 0 1.544 1.438 2.138 3 2.138zm-19-2.138c0-2.182-1.285-6.688 6-6.688v2.002c-4.906-.007-3.966 2.313-3.966 4.686 0 1.875-1.211 2.781-2.278 3.312 1.067.531 2.278 1.938 2.278 4.031 0 2.367-.951 3.967 3.966 3.967v2.002c-7.281 0-6-3.787-6-5.969 0-1.545-1.438-2.857-3-2.857v-2.349c1.562.001 3-.593 3-2.137zm9 5.312v1.278c0 1.143-.722 2.068-1.774 2.276l-.199-.431c.487-.184.797-.773.797-1.216h-.824v-1.907h2zm0-6h-2v2h2v-2z\"/>",
+        "description": "Configuro ambientes, gerencio servidores e automatizo deploys e pipelines",
+        "overview": {
+            "title": "Do commit à produção",
+            "subtitle": "Servidores configurados, deploys sem drama",
+            "text": "Configuro e mantenho servidores Linux (Ubuntu e Debian), conteinerizo aplicações com Docker e publico tudo atrás de Nginx ou Apache. Versiono com Git, automatizo pipelines com GitHub Actions e escrevo scripts em Bash pra tirar o trabalho repetitivo do caminho.",
+            "highlights": [
+                "Servidores Linux do zero",
+                "Containers com Docker",
+                "Proxy reverso com Nginx e Apache",
+                "CI/CD com GitHub Actions",
+                "CLIs e automações em Bash"
+            ]
+        },
+        "techs": [
+            {
+                "key": "linux",
+                "name": "Linux",
+                "icon": "devicon-linux-plain",
+                "color": "#FCC624"
+            },
+            {
+                "key": "ubuntu",
+                "name": "Ubuntu",
+                "icon": "devicon-ubuntu-plain",
+                "color": "#E95420"
+            },
+            {
+                "key": "debian",
+                "name": "Debian",
+                "icon": "devicon-debian-plain",
+                "color": "#A81D33"
+            },
+            {
+                "key": "docker",
+                "name": "Docker",
+                "icon": "devicon-docker-plain",
+                "color": "#2496ED"
+            },
+            {
+                "key": "nginx",
+                "name": "Nginx",
+                "icon": "devicon-nginx-original",
+                "color": "#009639"
+            },
+            {
+                "key": "apache",
+                "name": "Apache",
+                "icon": "devicon-apache-plain",
+                "color": "#a7195b"
+            },
+            {
+                "key": "netlify",
+                "name": "Netlify",
+                "icon": "devicon-netlify-plain",
+                "color": "#00C7B7"
+            },
+            {
+                "key": "git",
+                "name": "Git",
+                "icon": "devicon-git-plain",
+                "color": "#F05032"
+            },
+            {
+                "key": "github",
+                "name": "GitHub",
+                "icon": "devicon-github-original",
+                "color": "#FFFFFF"
+            },
+            {
+                "key": "bash",
+                "name": "Bash",
+                "icon": "devicon-bash-plain",
+                "color": "#4EAA25"
+            },
+            {
+                "key": "githubactions",
+                "name": "GitHub Actions",
+                "icon": "devicon-githubactions-plain",
+                "color": "#2088FF"
+            }
+        ]
+    },
+    {
+        "id": "db",
+        "title": "Databases",
+        "icon": "<path d=\"M22 18.055v2.458c0 1.925-4.655 3.487-10 3.487-5.344 0-10-1.562-10-3.487v-2.458c2.418 1.738 7.005 2.256 10 2.256 3.006 0 7.588-.523 10-2.256zm-10-3.409c-3.006 0-7.588-.523-10-2.256v2.434c0 1.926 4.656 3.487 10 3.487 5.345 0 10-1.562 10-3.487v-2.434c-2.418 1.738-7.005 2.256-10 2.256zm0-14.646c-5.344 0-10 1.562-10 3.488s4.656 3.487 10 3.487c5.345 0 10-1.562 10-3.487 0-1.926-4.655-3.488-10-3.488zm0 8.975c-3.006 0-7.588-.523-10-2.256v2.44c0 1.926 4.656 3.487 10 3.487 5.345 0 10-1.562 10-3.487v-2.44c-2.418 1.738-7.005 2.256-10 2.256z\"/>",
+        "description": "Modelo, estruturo e otimizo bancos de dados relacionais e não-relacionais",
+        "overview": {
+            "title": "Dados bem modelados",
+            "subtitle": "A base de qualquer sistema que escala",
+            "text": "Modelo bancos relacionais com MySQL, MariaDB e PostgreSQL pensando em normalização, índices e consultas eficientes desde o começo. Quando o projeto pede flexibilidade, uso MongoDB, e pra tirar um MVP do papel rápido, Supabase.",
+            "highlights": [
+                "Modelagem e normalização",
+                "Índices e otimização de queries",
+                "Relacional e NoSQL",
+                "Back-end pronto com Supabase"
+            ]
+        },
+        "techs": [
+            {
+                "key": "mysql",
+                "name": "MySQL",
+                "icon": "devicon-mysql-plain",
+                "color": "#4479A1"
+            },
+            {
+                "key": "mariadb",
+                "name": "MariaDB",
+                "icon": "devicon-mariadb-plain",
+                "color": "#c27a5f"
+            },
+            {
+                "key": "postgresql",
+                "name": "PostgreSQL",
+                "icon": "devicon-postgresql-plain",
+                "color": "#4169E1"
+            },
+            {
+                "key": "supabase",
+                "name": "Supabase",
+                "icon": "devicon-supabase-plain",
+                "color": "#3DB04A"
+            },
+            {
+                "key": "mongodb",
+                "name": "MongoDB",
+                "icon": "devicon-mongodb-plain",
+                "color": "#47A248"
+            }
+        ]
+    },
+    {
+        "id": "tools",
+        "title": "Ferramentas",
+        "icon": "<path d=\"M23.548 10.931l-10.479-10.478c-.302-.302-.698-.453-1.093-.453-.396 0-.791.151-1.093.453l-2.176 2.176 2.76 2.76c.642-.216 1.377-.071 1.889.44.513.515.658 1.256.435 1.9l2.66 2.66c.644-.222 1.387-.078 1.901.437.718.718.718 1.881 0 2.6-.719.719-1.883.719-2.602 0-.54-.541-.674-1.334-.4-2l-2.481-2.481v6.529c.175.087.34.202.487.348.717.717.717 1.881 0 2.601-.719.718-1.884.718-2.601 0-.719-.72-.719-1.884 0-2.601.177-.178.383-.312.602-.402v-6.589c-.219-.089-.425-.223-.602-.401-.544-.544-.676-1.343-.396-2.011l-2.721-2.721-7.185 7.185c-.302.302-.453.697-.453 1.093 0 .395.151.791.453 1.093l10.479 10.478c.302.302.697.452 1.092.452.396 0 .791-.15 1.093-.452l10.431-10.428c.302-.303.452-.699.452-1.094 0-.396-.15-.791-.452-1.093\"/>",
+        "description": "Uso as melhores ferramentas para projetar, testar e entregar com qualidade",
+        "overview": {
+            "title": "Fluxo afiado",
+            "subtitle": "Ferramenta certa, entrega melhor",
+            "text": "Do protótipo no Figma (com ajustes no Photoshop) ao código no VSCode ou PHPStorm. Testo e documento APIs no Postman, experimento ideias rápidas no CodePen, organizo tarefas no Notion e no Trello e gerencio hospedagens via cPanel.",
+            "highlights": [
+                "Do protótipo ao código",
+                "Testes e documentação de APIs",
+                "Organização e gestão de tarefas"
+            ]
+        },
+        "techs": [
+            {
+                "key": "vscode",
+                "name": "VSCode",
+                "icon": "devicon-vscode-plain",
+                "color": "#007ACC"
+            },
+            {
+                "key": "phpstorm",
+                "name": "PHPStorm",
+                "icon": "devicon-phpstorm-plain",
+                "color": "#A144EC"
+            },
+            {
+                "key": "postman",
+                "name": "Postman",
+                "icon": "devicon-postman-plain",
+                "color": "#FF6C37"
+            },
+            {
+                "key": "figma",
+                "name": "Figma",
+                "icon": "devicon-figma-plain",
+                "color": "#F24E1E"
+            },
+            {
+                "key": "photoshop",
+                "name": "Photoshop",
+                "icon": "devicon-photoshop-plain",
+                "color": "#31A8FF"
+            },
+            {
+                "key": "notion",
+                "name": "Notion",
+                "icon": "devicon-notion-plain",
+                "color": "#FFFFFF"
+            },
+            {
+                "key": "trello",
+                "name": "Trello",
+                "icon": "devicon-trello-plain",
+                "color": "#0079BF"
+            },
+            {
+                "key": "cpanel",
+                "name": "cPanel",
+                "icon": "devicon-cpanel-plain",
+                "color": "#FF6C37"
+            },
+            {
+                "key": "codepen",
+                "name": "Codepen",
+                "icon": "devicon-codepen-plain",
+                "color": "#FFFFFF"
+            }
+        ]
+    }
+]
