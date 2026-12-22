@@ -97,6 +97,15 @@
     --cor-sol-1: #ffd319;
     --cor-sol-2: #ff901f;
 
+    /* Sol: mesma paleta do sol da foto do header (magenta no topo, roxo/azul na base) */
+    --sol-1: #f000ff;
+    --sol-2: #c200ff;
+    --sol-3: #9800ff;
+    --sol-4: #7c00ff;
+    --sol-5: #6859fe;
+    --sol-gradiente: linear-gradient(to bottom, var(--sol-1), var(--sol-2) 25%, var(--sol-3) 50%, var(--sol-4) 75%, var(--sol-5));
+    --sol-brilho: rgba(225, 0, 255, .45);
+
     --cor-destaque-transparente: #ff3cac30;
     --neon-glow: 0 0 6px rgba(255, 60, 172, .7), 0 0 20px rgba(255, 60, 172, .45);
     --neon-glow-ciano: 0 0 6px rgba(45, 226, 230, .7), 0 0 20px rgba(45, 226, 230, .4);
@@ -349,7 +358,7 @@ p{
 }
 
 .synth-bg .sun {
-    background: linear-gradient(to bottom, var(--cor-sol-1) 0%, var(--cor-sol-2) 35%, var(--cor-destaque) 70%, var(--cor-roxo) 100%);
+    background: var(--sol-gradiente);
     --sun-stripes: linear-gradient(to bottom, #000 0 52%, transparent 52% 55%, #000 55% 63%, transparent 63% 67%, #000 67% 74%, transparent 74% 80%, #000 80% 86%, transparent 86% 93%, #000 93%);
     mask-image: var(--sun-stripes);
     -webkit-mask-image: var(--sun-stripes);
@@ -365,7 +374,7 @@ p{
 }
 
 .synth-bg .sun-glow {
-    background: radial-gradient(circle, rgba(255, 60, 172, .45), transparent 65%);
+    background: radial-gradient(circle, var(--sol-brilho), transparent 65%);
     transform: translateX(-50%) scale(1.6);
     animation: sun-pulse 6s ease-in-out infinite;
 }
@@ -535,7 +544,8 @@ p{
 #content{
     display: flex;
     flex-direction: column;
-    gap: 100px;
+    /* Espaço entre todas as seções (cresce com a altura da tela) */
+    gap: clamp(140px, 22vh, 220px);
     padding: 100px 0 0;
 }
 
@@ -883,7 +893,7 @@ p{
     width: 200px;
     aspect-ratio: 1 / 1;
     border-radius: 50%;
-    background: linear-gradient(to bottom, var(--cor-sol-1), var(--cor-sol-2) 40%, var(--cor-destaque) 75%, var(--cor-roxo));
+    background: var(--sol-gradiente);
     mask-image: var(--stripes);
     -webkit-mask-image: var(--stripes);
     z-index: -1;
@@ -1675,7 +1685,7 @@ p{
     display: block;
     aspect-ratio: 1 / 1;
     border-radius: 50%;
-    background: linear-gradient(to bottom, var(--cor-sol-1), var(--cor-sol-2) 40%, var(--cor-destaque) 75%, var(--cor-roxo));
+    background: var(--sol-gradiente);
     mask-image: linear-gradient(to bottom, #000 0 50%, transparent 50% 56%, #000 56% 66%, transparent 66% 73%, #000 73% 81%, transparent 81% 90%, #000 90%);
     -webkit-mask-image: linear-gradient(to bottom, #000 0 50%, transparent 50% 56%, #000 56% 66%, transparent 66% 73%, #000 73% 81%, transparent 81% 90%, #000 90%);
     rotate: calc(var(--r) * -1);
@@ -3016,7 +3026,7 @@ p{
 }
 
 .voxel[data-voxel="sun"] {
-    filter: drop-shadow(0 0 18px rgba(255, 144, 31, .55));
+    filter: drop-shadow(0 0 18px var(--sol-brilho));
 }
 
 .voxel.is-grabbing {
@@ -3269,4 +3279,96 @@ p{
 
 #content .skills .left-content .wrapper .skill.intro-skill .intro-cmd .user {
     color: var(--cor-ciano);
+}
+
+/* ---------- Easter egg: 👀 do rodapé, "averiguando possível resenha" ---------- */
+
+#footer .eyes-egg {
+    display: inline-block;
+    padding: 0;
+    font: inherit;
+    line-height: 1;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: transform .2s ease;
+}
+
+#footer .eyes-egg:hover {
+    transform: scale(1.2) rotate(-8deg);
+}
+
+.resenha-pop {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(900px, 96vw);
+    translate: -50% 0;
+    cursor: pointer;
+    animation: resenha-in .6s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+
+.resenha-pop.is-leaving {
+    animation: resenha-out .5s ease-in both;
+}
+
+.resenha-pop canvas {
+    width: 100%;
+    height: min(340px, 40vh);
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 18px rgba(255, 60, 172, .55)) drop-shadow(0 0 40px rgba(45, 226, 230, .25));
+}
+
+.resenha-pop .resenha-caption {
+    min-height: 1.4em;
+    margin-bottom: 8px;
+    padding: 6px 14px;
+    font-family: var(--font-display);
+    font-size: clamp(14pt, 3vw, 24pt);
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #ffffff;
+    text-shadow: var(--neon-glow);
+    background: rgba(13, 4, 32, .55);
+    border-radius: 8px;
+}
+
+.resenha-pop .resenha-caption:empty {
+    visibility: hidden;
+}
+
+@keyframes resenha-in {
+
+    from {
+        transform: translateY(100%);
+    }
+
+}
+
+@keyframes resenha-out {
+
+    to {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+
+}
+
+/* ---------- Easter egg: elefante do PHP voando (assets/js/elephpant.js) ---------- */
+
+.elephpant-sky {
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+}
+
+.is-php {
+    cursor: pointer;
 }

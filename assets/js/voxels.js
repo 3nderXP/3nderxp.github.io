@@ -16,7 +16,8 @@ const SHAPE_ORDER = ['tetra', 'octa', 'cube', 'icosa']
 const PALETTES = {
     pink: ['#2b0a57', '#6a1b9a', '#c2188f', '#ff3cac', '#ff9ad5'],
     cyan: ['#0b1f4a', '#16508a', '#1f97c4', '#2de2e6', '#c4fbff'],
-    sun: ['#ffd319', '#ffa41f', '#ff6b4a', '#ff3cac', '#b42bd6'],
+    // Mesma paleta do sol da foto do header
+    sun: ['#f000ff', '#c200ff', '#9800ff', '#7c00ff', '#6859fe'],
 }
 
 const EDGES = { pink: '#2de2e6', cyan: '#ff3cac' }

@@ -11,6 +11,8 @@ import ReviewsNav from './reviews-nav.js'
 import Voxels from './voxels.js'
 import Repos from './repos.js'
 import SixSeven from './six-seven.js'
+import Resenha from './resenha.js'
+import Elephpant from './elephpant.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
@@ -47,6 +49,8 @@ skillsPromise.catch(() => {})
 Terrain.mountTerrain(document.querySelector('[data-terrain]'))
 Voxels.mount(document.querySelectorAll('canvas.voxel'))
 SixSeven.mount()
+Resenha.mount()
+Elephpant.mount()
 
 document.querySelectorAll('[data-current-year]').forEach(element => {
     element.textContent = new Date().getFullYear()

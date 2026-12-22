@@ -28,9 +28,9 @@ const readColors = () => {
         background: value('--cor-fundo', '#0b0220'),
         near: value('--cor-destaque', '#ff3cac'),
         far: value('--cor-ciano', '#2de2e6'),
-        sun: value('--cor-sol-1', '#ffd319'),
-        sunMid: value('--cor-sol-2', '#ff901f'),
-        sunLow: value('--cor-destaque', '#ff3cac'),
+        sun: value('--sol-1', '#f000ff'),
+        sunMid: value('--sol-3', '#9800ff'),
+        sunLow: value('--sol-5', '#6859fe'),
     }
 
 }

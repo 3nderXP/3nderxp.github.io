@@ -1,6 +1,9 @@
 import Utils from './utils.js'
 import View from './view.js'
 
+/** Classe que liga o easter egg do elefante (assets/js/elephpant.js) em qualquer label de PHP */
+const phpClass = (name) => String(name || '').toLowerCase() === 'php' ? ' is-php' : ''
+
 const escapeHTML = (value) => String(value ?? '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -95,6 +98,7 @@ const renderProjects = async (container, projects, techs) => {
 
             return View.render('components/projects/project/tech', {
                 key: escapeHTML(tech.key),
+                egg: phpClass(tech.key),
                 name: escapeHTML(tech.name),
                 icon: tech.icon,
                 color: tech.color,
@@ -183,7 +187,7 @@ const renderServices = async (container, services, techs) => {
         icon: service.icon,
         techs: service.stacks.map(key => {
             const tech = resolveTech(techs, key)
-            return `<i class="${tech.icon}" style="--tech-color: ${tech.color};" title="${escapeHTML(tech.name)}"></i>`
+            return `<i class="${tech.icon}${phpClass(tech.key)}" style="--tech-color: ${tech.color};" title="${escapeHTML(tech.name)}"></i>`
         }).join(''),
     })))
 
@@ -230,7 +234,7 @@ const renderRepoCards = (repos) => Promise.all(repos.map(repo => {
             ? '<span class="badge">destaque</span>'
             : repo.featured ? '<span class="badge alt">no portfólio</span>' : ''
         const language = repo.language
-            ? `<span class="language" style="--lang-color: ${color};">${escapeHTML(repo.language)}</span>`
+            ? `<span class="language${phpClass(repo.language)}" style="--lang-color: ${color};">${escapeHTML(repo.language)}</span>`
             : ''
 
         return View.render('components/github/repo', {

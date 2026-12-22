@@ -28,7 +28,7 @@ const renderTech = (tech, isClone) => View.render('components/skills/skill/tech'
     color: tech.color,
     colorBg: hexToRgba(tech.color, .1),
     colorShadow: hexToRgba(tech.color, .25),
-    clone: isClone ? 'is-clone' : '',
+    clone: [isClone ? 'is-clone' : '', tech.key === 'php' ? 'is-php' : ''].join(' ').trim(),
 })
 
 /**
