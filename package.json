@@ -1,0 +1,12 @@
+{
+    "name": "portfolio-tools",
+    "private": true,
+    "type": "module",
+    "description": "Ferramentas do portfólio (o site em si é estático e não precisa de build)",
+    "scripts": {
+        "snapshots": "node scripts/snapshots.mjs"
+    },
+    "devDependencies": {
+        "playwright": "1.66.1"
+    }
+}

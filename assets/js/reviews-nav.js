@@ -1,3 +1,5 @@
+import SmoothScroll from './smooth-scroll.js'
+
 /**
  * Navegação das avaliações sem depender da rodinha do mouse:
  * arrastar com o mouse, setas, clique na barra de progresso, clique num card e teclado (← →).
@@ -70,7 +72,7 @@ const mount = (stage) => {
 
             const progress = list.length > 1 ? target / (list.length - 1) : 0
 
-            window.scrollTo({ top: trigger.start + (trigger.end - trigger.start) * progress, behavior })
+            SmoothScroll.to(trigger.start + (trigger.end - trigger.start) * progress, { immediate: behavior === 'instant' })
 
             return
 
@@ -143,7 +145,7 @@ const mount = (stage) => {
         const trigger = pinned()
 
         if(trigger){
-            window.scrollTo({ top: clamp(drag.start - deltaX, trigger.start, trigger.end), behavior: 'instant' })
+            SmoothScroll.to(clamp(drag.start - deltaX, trigger.start, trigger.end), { immediate: true })
         } else {
             stage.scrollLeft = drag.start - deltaX
         }

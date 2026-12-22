@@ -79,7 +79,24 @@
     padding: 0;
     box-sizing: border-box;
     font-family: 'Roboto Mono', 'Courier New', Courier, Roboto, Arial, Helvetica, sans-serif;
+}
+
+/* Scroll suave nativo só sem o Lenis (assets/js/smooth-scroll.js) */
+html:not(.lenis) {
     scroll-behavior: smooth;
+}
+
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis.lenis-stopped {
+    overflow: clip;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
 }
 
 :root{
@@ -1727,7 +1744,8 @@ p{
     min-height: 0;
     object-fit: cover;
     object-position: top center;
-    transition: object-position 6s ease;
+    /* --pan: duração proporcional à altura do print (sections.js), velocidade parecida em todos */
+    transition: object-position var(--pan, 6s) ease-in-out;
 }
 
 .project-panel:hover .frame .image {
@@ -3550,4 +3568,15 @@ p{
 
 .is-php {
     cursor: pointer;
+}
+
+/* Ícones de tech que o Devicon não tem: imagem oficial no lugar do glifo (o "icon" do skills.json) */
+/* Emblema oficial do TanStack (tanstack.com/ds/logos), versão branca pra fundo escuro */
+i.icon-tanstack {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    vertical-align: -0.125em;
+    background: url('../img/techs/tanstack.svg') center / contain no-repeat;
 }

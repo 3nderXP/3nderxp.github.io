@@ -3,8 +3,8 @@
         "name": "InstaJus",
         "category": "SaaS jurídico",
         "accent": "#c6f432",
-        "description": "Software jurídico vendido para escritórios de advocacia: busca as publicações da OAB no Diário de Justiça, separa o que tem prazo, organiza processos e funil de clientes, e atende no WhatsApp com agentes de IA. Cada escritório tem o próprio subdomínio; aqui aparece a landing page.",
-        "image": "./assets/img/projects/live/instajus.jpg",
+        "description": "Busca as publicações da OAB no Diário de Justiça, separa o que tem prazo, organiza processos e funil de clientes e atende no WhatsApp com agentes de IA. Cada escritório tem o próprio subdomínio.",
+        "image": "./assets/img/projects/live/instajus.webp",
         "site": "https://home.instajus.com/",
         "link": "#",
         "stacks": [
@@ -22,38 +22,60 @@
             "linux",
             "githubactions"
         ],
-        "snapshot": "./assets/img/projects/live/instajus.jpg",
+        "snapshot": "./assets/img/projects/live/instajus.webp",
         "snapshotDate": "2026-12-22"
     },
     {
         "name": "Wcar",
         "category": "App mobile · Mobilidade urbana",
         "accent": "#2f5bff",
-        "description": "App de mobilidade urbana pra corridas, entregas e moto táxi, publicado na App Store e no Google Play. O passageiro escolhe o destino, vê a rota no mapa e compara as categorias (Comum, Confort, Moto táxi) com o preço na hora, além de cupons de desconto, sugestões e histórico de viagens; motoristas se cadastram pelo próprio app.",
+        "description": "Corridas, entregas e moto táxi, publicado na App Store e no Google Play: rota no mapa, preço por categoria na hora, cupons e histórico de viagens. Motoristas se cadastram pelo próprio app.",
         "image": "./assets/img/projects/wcar_project.jpg",
         "status": "offline",
         "link": "#",
         "stacks": []
     },
     {
+        "name": "Caatingeek Shop",
+        "category": "E-commerce · Front + API própria",
+        "accent": "#fa7924",
+        "description": "Loja do festival Caatingeek com API própria (Slim + Doctrine) numa VPS: catálogo com variações, carrinho, login Google, frete por região e checkout em Pix, cartão em até 6x ou boleto. Deploy automatizado com rollback.",
+        "image": "./assets/img/projects/live/caatingeek-shop.webp",
+        "site": "https://shop.caatingeek.com/",
+        "link": "https://shop.caatingeek.com/",
+        "stacks": [
+            "react",
+            "tanstackstart",
+            "ts",
+            "tailwind",
+            "nodejs",
+            "php",
+            "mariadb",
+            "linux",
+            "githubactions"
+        ],
+        "snapshot": "./assets/img/projects/live/caatingeek-shop.webp",
+        "snapshotDate": "2026-12-22"
+    },
+    {
         "name": "Elo CLI",
         "category": "CLI · Open source",
         "accent": "#5fd35f",
-        "description": "Aplicação de terminal em Bash que organiza mods, resource packs, shaders e configurações do Minecraft em instâncias separadas. Independente de launcher: interativa quando você quer um guia, scriptável quando quer velocidade.",
+        "description": "Organiza mods, resource packs, shaders e configs do Minecraft em instâncias separadas, sem depender de launcher. Interativa quando você quer um guia, scriptável quando quer velocidade.",
         "image": "./assets/img/projects/elo-cli.png",
         "site": "https://elo-cli.netlify.app/",
         "link": "https://github.com/3nderXP/elo",
         "stacks": [
             "bash"
         ],
-        "snapshot": "./assets/img/projects/live/elo-cli.jpg",
+        "snapshot": "./assets/img/projects/live/elo-cli.webp",
         "snapshotDate": "2026-12-22"
     },
     {
         "name": "Trixer",
         "category": "Em breve · Plataforma web · Ecossistema Matrix",
         "accent": "#8b5cf6",
-        "description": "Diretório independente de comunidades do Matrix, tipo um Disboard do ecossistema: catálogo público de Spaces e Rooms com busca, categorias, tags e página própria pra cada comunidade, com entrada direta via matrix.to. Qualquer pessoa divulga a sua, com moderação e proteção contra spam, sem depender de um homeserver específico. Código privado; ainda em planejamento.",
+        "description": "Diretório de comunidades do Matrix, tipo um Disboard: Spaces e Rooms com busca, categorias, tags e página própria, entrada direta via matrix.to e moderação contra spam. Código privado.",
         "visual": "voxel",
         "status": "soon",
         "link": "#",
@@ -69,7 +91,7 @@
         "name": "Infinity Multi Market",
         "category": "Marketplace",
         "accent": "#893dac",
-        "description": "Marketplace de cursos online com busca, categorias, vitrine de ofertas com descontos e área de conta para os alunos.",
+        "description": "Cursos online com busca, categorias, vitrine de ofertas e área do aluno.",
         "image": "./assets/img/projects/infinity_multi_market_project.png",
         "link": "https://www.infinitymultimarket.com.br/",
         "stacks": [
@@ -84,7 +106,7 @@
         "name": "Era Animes Online",
         "category": "Streaming",
         "accent": "#0088ff",
-        "description": "Plataforma de streaming de animes com destaque rotativo na home, catálogo por popularidade e novidades, e área de login.",
+        "description": "Animes com destaque rotativo na home, catálogo por popularidade e novidades e área de login.",
         "image": "./assets/img/projects/era_animes_online_project.png",
         "link": "https://www.eraanimes.online",
         "stacks": [
@@ -96,10 +118,43 @@
         ]
     },
     {
+        "name": "Caatingeek",
+        "category": "Site do evento · Festival geek",
+        "accent": "#ff6500",
+        "description": "Maior festival geek do interior de Pernambuco: convidados, atrações, sala EduGeek, local do evento e abertura das credenciais. Animações com GSAP, carrosséis e vídeo.",
+        "image": "./assets/img/projects/live/caatingeek.webp",
+        "site": "https://caatingeek.com/",
+        "link": "https://caatingeek.com/",
+        "stacks": [
+            "html",
+            "tailwind",
+            "js",
+            "netlify"
+        ],
+        "snapshot": "./assets/img/projects/live/caatingeek.webp",
+        "snapshotDate": "2026-12-22"
+    },
+    {
+        "name": "Mailton Carvalho Advocacia",
+        "category": "Landing page · Advocacia",
+        "accent": "#c9a461",
+        "description": "Campanha sobre o piso dos professores temporários de Pernambuco (Tema 1308 do STF): a vitória no Supremo, valores, retroativos e análise gratuita do caso. A gestão do escritório roda no InstaJus.",
+        "image": "./assets/img/projects/live/mailton-carvalho-advocacia.webp",
+        "site": "https://lp.mailtoncarvalhoadv.com.br/",
+        "link": "https://lp.mailtoncarvalhoadv.com.br/",
+        "stacks": [
+            "html",
+            "tailwind",
+            "js"
+        ],
+        "snapshot": "./assets/img/projects/live/mailton-carvalho-advocacia.webp",
+        "snapshotDate": "2026-12-22"
+    },
+    {
         "name": "San Hosting",
         "category": "Site institucional",
         "accent": "#1e7bff",
-        "description": "Site de empresa de hospedagem de sites e servidores de jogos, com planos de hospedagem, Cloud & VPS e acesso à área do cliente.",
+        "description": "Hospedagem de sites e servidores de jogos: planos, Cloud & VPS e área do cliente.",
         "image": "./assets/img/projects/san_hosting_project.png",
         "link": "https://sanhosting.com.br/",
         "stacks": [
@@ -114,7 +169,7 @@
         "name": "Curso Hierath",
         "category": "Landing page",
         "accent": "#7c5cff",
-        "description": "Página de vendas para um curso de desenho, apresentando os módulos (anatomia artística, perspectiva e mais) com chamadas diretas para compra.",
+        "description": "Curso de desenho: módulos (anatomia artística, perspectiva e mais) e chamadas diretas pra compra.",
         "image": "./assets/img/projects/hierath_project.png",
         "link": "https://cursohierath.netlify.app/",
         "stacks": [
@@ -127,7 +182,7 @@
         "name": "Nails Design",
         "category": "Site institucional",
         "accent": "#ffaba1",
-        "description": "Site para estúdio de unhas, com apresentação dos serviços (mani & pedi, esmaltação, unha em gel e reparos) e chamada para agendamento.",
+        "description": "Estúdio de unhas: serviços (mani & pedi, esmaltação, unha em gel e reparos) e chamada pra agendamento.",
         "image": "./assets/img/projects/nails_design_project.png",
         "site": "https://3nderxp.github.io/nails_design/",
         "link": "https://3nderxp.github.io/nails_design/",
@@ -136,7 +191,7 @@
             "css",
             "js"
         ],
-        "snapshot": "./assets/img/projects/live/nails-design.jpg",
+        "snapshot": "./assets/img/projects/live/nails-design.webp",
         "snapshotDate": "2026-12-22"
     }
 ]

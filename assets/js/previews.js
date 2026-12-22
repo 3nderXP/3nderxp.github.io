@@ -2,7 +2,7 @@
  * Status ao vivo dos projetos e prévia dos sites.
  *
  * Todo projeto com endereço público (data-check no selo) é conferido quando chega na tela:
- * - respondeu: selo "no ar" e, se tiver print novo (scripts/snapshots.sh), troca a imagem;
+ * - respondeu: selo "no ar" e, se tiver print novo (scripts/snapshots.mjs), troca a imagem;
  * - não respondeu: selo "fora do ar" e os botões que levam pra lá ficam desativados
  *   (tracejados, como o "em breve"); o do GitHub continua.
  *

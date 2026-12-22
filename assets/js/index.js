@@ -13,6 +13,7 @@ import Repos from './repos.js'
 import SixSeven from './six-seven.js'
 import Resenha from './resenha.js'
 import Elephpant from './elephpant.js'
+import SmoothScroll from './smooth-scroll.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
@@ -47,6 +48,7 @@ const techsPromise = skillsPromise.then(Sections.techLookup).catch(() => new Map
 projectsPromise.catch(() => {})
 skillsPromise.catch(() => {})
 
+SmoothScroll.mount()
 Terrain.mountTerrain(document.querySelector('[data-terrain]'))
 Voxels.mount(document.querySelectorAll('canvas.voxel'))
 SixSeven.mount()
@@ -196,7 +198,7 @@ async function renderProjects() {
 
             if(!tech || !skillsApi?.showTech(tech.dataset.tech)) return
 
-            skillsSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            SmoothScroll.to(skillsSection)
 
         })
 

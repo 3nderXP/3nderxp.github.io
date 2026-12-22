@@ -488,23 +488,18 @@ const mountSixSeven = (canvas) => {
         if(state.jump === 0) state.velocity = Math.max(state.velocity, 0)
 
         render()
-        frame = requestAnimationFrame(tick)
+
+        // Some da página junto com o pop: para o loop
+        frame = canvas.isConnected ? requestAnimationFrame(tick) : null
 
     }
 
-    new IntersectionObserver(([entry]) => {
-
-        if(entry.isIntersecting && !frame){
-            last = performance.now()
-            frame = requestAnimationFrame(tick)
-        } else if(!entry.isIntersecting){
-            cancelAnimationFrame(frame)
-            frame = null
-        }
-
-    }).observe(canvas)
-
+    // Anima desde o primeiro frame. Sem IntersectionObserver aqui: o pop entra de baixo da
+    // tela, o primeiro aviso do observer chegava como "fora da tela" e o Firefox não
+    // reavisava durante a animação CSS de entrada, então a primeira vez saía parada.
     render()
+    last = performance.now()
+    frame = requestAnimationFrame(tick)
 
     return { nudge: () => {}, jump: () => state.velocity = 14 }
 

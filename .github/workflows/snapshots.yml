@@ -1,13 +1,14 @@
 name: Prints dos projetos
 
 # Gera/atualiza os prints dos projetos que têm "site" no assets/json/projects.json
-# (scripts/snapshots.sh) e commita o resultado no próprio branch.
+# (scripts/snapshots.mjs) e commita o resultado no próprio branch.
 on:
   push:
     branches: [master]
     paths:
       - assets/json/projects.json
-      - scripts/snapshots.sh
+      - scripts/snapshots.mjs
+      - package-lock.json
   schedule:
     # Todo dia 1º, 06:00 UTC: mantém os prints parecidos com os sites atuais
     - cron: '0 6 1 * *'
@@ -29,15 +30,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: browser-actions/setup-firefox@v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
 
-      - name: Instalar ImageMagick e fontes
+      - name: Instalar Playwright, ImageMagick e fontes
         run: |
-          sudo apt-get update -qq
+          npm ci
+          npx playwright install --with-deps chromium
           sudo apt-get install -y -qq imagemagick fonts-noto-core fonts-noto-color-emoji
 
       - name: Gerar prints
-        run: ./scripts/snapshots.sh
+        run: npm run snapshots
 
       - name: Commitar prints
         run: |

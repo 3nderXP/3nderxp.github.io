@@ -176,6 +176,15 @@ const renderProjects = async (container, projects, techs) => {
     container.innerHTML = views.join('')
     container.classList.add('loaded')
 
+    // Prints de página inteira têm alturas bem diferentes: o passeio do hover (topo até o
+    // fim) dura conforme a altura, senão página longa passa voando e curta se arrasta
+    container.querySelectorAll('.frame .image').forEach(image => {
+        image.addEventListener('load', () => {
+            const ratio = image.naturalHeight / Math.max(1, image.naturalWidth)
+            image.style.setProperty('--pan', `${Math.min(14, Math.max(3, ratio * 1.5)).toFixed(1)}s`)
+        })
+    })
+
 }
 
 const renderServices = async (container, services, techs) => {

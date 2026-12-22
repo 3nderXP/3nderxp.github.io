@@ -121,7 +121,13 @@
             {
                 "key": "tanstack",
                 "name": "TanStack Router",
-                "icon": "",
+                "icon": "icon-tanstack",
+                "color": "#FF4154"
+            },
+            {
+                "key": "tanstackstart",
+                "name": "TanStack Start",
+                "icon": "icon-tanstack",
                 "color": "#FF4154"
             },
             {
