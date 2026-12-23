@@ -109,23 +109,16 @@ const renderProjects = async (container, projects, techs) => {
 
         const hasLink = project.link && project.link !== '#'
         const mainUrl = project.site || (hasLink ? project.link : null)
-        const host = mainUrl ? new URL(mainUrl).host.replace(/^www\./, '') : 'projeto privado'
+        // Sem endereço: nome e tipo do projeto ("wcar · app mobile")
+        const host = mainUrl
+            ? new URL(mainUrl).host.replace(/^www\./, '')
+            : `${project.name} · ${project.category.split(' · ')[0]}`.toLowerCase()
         const linkIsRepo = hasLink && new URL(project.link).host === 'github.com'
         const isSoon = project.status === 'soon'
-        const isOffline = project.status === 'offline'
 
-        // Endereço público do projeto (site, ou o link quando não é repositório): é ele que
-        // o Previews confere ao vivo pra dizer se está no ar. Status fixo no JSON (soon /
-        // offline) vale por cima, pra casos que o navegador não consegue checar (app removido da loja, etc).
-        const liveUrl = project.site || (hasLink && !linkIsRepo ? project.link : null)
-        const check = isSoon || isOffline ? '' : liveUrl || ''
+        const button = (url, label, style) => `<a class="btn ${style}" href="${escapeHTML(url)}" target="_blank">${label} <span aria-hidden="true">↗</span></a>`
 
-        // data-live: botão que aponta pro endereço conferido; se ele não responder, vira "fora do ar"
-        const button = (url, label, style) => isOffline && url === liveUrl
-            ? '<span class="btn ghost disabled">Fora do ar</span>'
-            : `<a class="btn ${style}" href="${escapeHTML(url)}" target="_blank"${url === liveUrl ? ' data-live' : ''}>${label} <span aria-hidden="true">↗</span></a>`
-
-        // Site no ar vira o botão principal; o link (repo, por exemplo) entra como secundário
+        // O site é o botão principal; o link (repo, por exemplo) entra como secundário
         const buttons = []
 
         if(project.site) buttons.push(button(project.site, 'Ver site', 'primary'))
@@ -135,7 +128,7 @@ const renderProjects = async (container, projects, techs) => {
 
         const action = buttons.length
             ? `<div class="actions">${buttons.join('')}</div>`
-            : `<span class="btn ghost disabled">${isSoon ? 'Em breve' : isOffline ? 'Fora do ar' : 'Sem link público'}</span>`
+            : `<span class="btn ghost disabled">${isSoon ? 'Em breve' : 'Sem link público'}</span>`
 
         // Sem banner ainda: logo em voxel com poliedros e sol (assets/js/voxels.js)
         const media = project.visual === 'voxel'
@@ -160,14 +153,7 @@ const renderProjects = async (container, projects, techs) => {
             category: escapeHTML(project.category),
             description: escapeHTML(project.description),
             media,
-            statusState: isSoon ? 'soon' : isOffline ? 'offline' : '',
-            statusText: isSoon ? 'em breve' : isOffline ? 'fora do ar' : '',
-            check: escapeHTML(check),
-            host: escapeHTML(
-                isSoon && !mainUrl ? `${project.name.toLowerCase()} · em breve`
-                : isOffline && !mainUrl ? `${project.name.toLowerCase()} · app mobile`
-                : host
-            ),
+            host: escapeHTML(host),
             techs: chips.join(''),
             action,
         })
@@ -222,10 +208,8 @@ const renderProjects = async (container, projects, techs) => {
 
 }
 
-/** Capa do quadro: se a capa é o próprio print, usa a miniatura (o inteiro vem no hover) */
-const coverOf = (project) => project.snapshotThumb && project.image === project.snapshot
-    ? project.snapshotThumb
-    : project.image || ''
+/** Capa do quadro: a miniatura do print mais recente; sem print, a imagem salva (o inteiro vem no hover) */
+const coverOf = (project) => project.snapshotThumb || project.image || ''
 
 const renderServices = async (container, services, techs) => {
 

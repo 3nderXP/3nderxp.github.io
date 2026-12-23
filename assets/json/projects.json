@@ -32,7 +32,6 @@
         "accent": "#2f5bff",
         "description": "Corridas, entregas e moto táxi, publicado na App Store e no Google Play: rota no mapa, preço por categoria na hora, cupons e histórico de viagens. Motoristas se cadastram pelo próprio app.",
         "image": "./assets/img/projects/wcar_project.webp",
-        "status": "offline",
         "link": "#",
         "stacks": []
     },

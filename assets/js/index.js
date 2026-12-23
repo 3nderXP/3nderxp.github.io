@@ -42,7 +42,6 @@ const fetchJSON = async (name) => {
 }
 
 const projectsPromise = fetchJSON('projects')
-const sitesPromise = fetchJSON('sites').then(data => data.sites || {}).catch(() => ({}))
 const skillsPromise = fetchJSON('skills')
 const techsPromise = skillsPromise.then(Sections.techLookup).catch(() => new Map())
 
@@ -192,7 +191,7 @@ async function renderProjects() {
 
         await Sections.renderProjects(projectsContainer, projects, techs)
 
-        Previews.mount(projectsContainer, await sitesPromise)
+        Previews.mount(projectsContainer)
         Voxels.mount(projectsContainer.querySelectorAll('canvas.voxel'))
 
         // Clique numa tech do projeto leva pro overview dessa stack

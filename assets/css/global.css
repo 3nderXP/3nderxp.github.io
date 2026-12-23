@@ -1612,63 +1612,44 @@ p{
     background: rgba(255, 255, 255, .06);
 }
 
-.project-panel .frame .bar .status {
+/* Mini equalizador na cor do projeto: parado, e "toca" com o mouse no painel */
+.project-panel .frame .bar .equalizer {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 14px;
     margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 7pt;
-    font-weight: 600;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--cor-texto-2);
 }
 
-.project-panel .frame .bar .status:empty {
-    display: none;
+.project-panel .frame .bar .equalizer b {
+    width: 3px;
+    height: 100%;
+    border-radius: 1px;
+    background: linear-gradient(to top, var(--accent), var(--cor-ciano));
+    transform: scaleY(var(--level));
+    transform-origin: center bottom;
 }
 
-.project-panel .frame .bar .status::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-}
+.project-panel .frame .bar .equalizer b:nth-child(1) { --level: .4; --beat: .7s; }
+.project-panel .frame .bar .equalizer b:nth-child(2) { --level: .8; --beat: .5s; }
+.project-panel .frame .bar .equalizer b:nth-child(3) { --level: .55; --beat: .85s; }
+.project-panel .frame .bar .equalizer b:nth-child(4) { --level: 1; --beat: .6s; }
+.project-panel .frame .bar .equalizer b:nth-child(5) { --level: .3; --beat: .75s; }
 
-.project-panel .frame .bar .status[data-state="live"] {
-    color: #4dff9a;
-}
+@media (prefers-reduced-motion: no-preference) {
 
-.project-panel .frame .bar .status[data-state="live"]::before {
-    box-shadow: 0 0 8px #4dff9a;
-    animation: blink 1.4s ease-in-out infinite;
-}
-
-.project-panel .frame .bar .status[data-state="loading"] {
-    color: var(--cor-sol-1);
-}
-
-.project-panel .frame .bar .status[data-state="offline"] {
-    color: var(--cor-destaque);
-}
-
-/* Print ao vivo entra com um "sinal sintonizando" */
-.project-panel .frame.is-live .image {
-    animation: live-in .8s ease both;
-}
-
-@keyframes live-in {
-
-    from {
-        opacity: 0;
-        filter: blur(8px) saturate(2);
+    .project-panel:hover .frame .bar .equalizer b {
+        animation: equalize var(--beat) ease-in-out infinite alternate;
     }
 
 }
 
-.project-panel .frame .bar .status[data-state="soon"] {
-    color: var(--cor-sol-1);
+@keyframes equalize {
+
+    to {
+        transform: scaleY(calc(1.2 - var(--level)));
+    }
+
 }
 
 /* Capa em voxel (projeto sem banner) */
