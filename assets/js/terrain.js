@@ -1,10 +1,14 @@
 import Perf from './perf.js'
+import TerrainGL from './terrain-gl.js'
 
 /**
  * Ladeira synthwave: linhas de relevo empilhadas que sobem para a direita e ondulam.
  * Cada linha cobre as de trás com a cor de fundo, o que dá a sensação de volume.
  *
- * Performance: nada de shadowBlur (caríssimo no canvas). O brilho neon é um traço largo
+ * Desenha em WebGL (assets/js/terrain-gl.js); sem WebGL acelerado, cai no canvas 2D daqui a 30 fps. Se o
+ * aparelho não acompanhar, a qualidade desce sozinha (ver QUALITY).
+ *
+ * Performance do 2D: nada de shadowBlur (caríssimo no canvas). O brilho neon é um traço largo
  * e transparente por baixo do traço fino, e os degradês das bordas são pintados no próprio
  * canvas em vez de máscara CSS.
  */
@@ -12,6 +16,20 @@ import Perf from './perf.js'
 const LINES = 22
 const POINTS = 64
 const MAX_PIXEL_RATIO = 1.5
+
+/**
+ * Degraus de qualidade. Só desce enquanto os quadros, medidos com a ladeira na tela, passarem
+ * de "limit" ms em média: primeiro a resolução, depois 30 fps e, no último caso, para de ondular.
+ */
+const QUALITY = [
+    { scale: 1, interval: 0, limit: 22 },
+    { scale: .75, interval: 0, limit: 22 },
+    { scale: .75, interval: 1000 / 30, limit: 40 },
+    { scale: .75, frozen: true },
+]
+const SAMPLE_FRAMES = 60
+// Quadros ignorados no começo de cada medição (montagem, troca de resolução)
+const WARMUP_FRAMES = 15
 
 const smoothstep = (edge0, edge1, x) => {
 
@@ -108,13 +126,10 @@ const mix = (from, to, t, alpha = 1) => {
 
 }
 
-const mountTerrain = (canvas) => {
-
-    if(!canvas) return
+/** Versão em canvas 2D, reserva pra quando não há WebGL acelerado */
+const create2D = (canvas, colors) => {
 
     const context = canvas.getContext('2d', { alpha: true })
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const colors = readColors()
 
     // Pré-calcula o que não muda entre quadros
     const xs = Array.from({ length: POINTS + 1 }, (_, point) => point / POINTS)
@@ -132,31 +147,17 @@ const mountTerrain = (canvas) => {
 
     let width = 0
     let height = 0
-    let frame = null
-    let visible = false
-    let sun = null
-    let sunRadius = 0
-    let sunX = 0
-    let sunY = 0
+    let sunImage = null
     let fadeLeft = null
     let fadeTop = null
     let fadeBottom = null
 
-    const resize = () => {
+    const resize = (view) => {
 
-        const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO)
-
-        width = canvas.clientWidth
-        height = canvas.clientHeight
-        canvas.width = Math.round(width * ratio)
-        canvas.height = Math.round(height * ratio)
-        context.setTransform(ratio, 0, 0, ratio, 0, 0)
-
-        // Sol encostado atrás do alto da ladeira: as cristas do fundo passam por cima dele
-        sunRadius = Math.min(height * .14, width * .13)
-        sunX = width * .8
-        sunY = height * .25
-        sun = renderSun(sunRadius, ratio, colors)
+        width = view.width
+        height = view.height
+        sunImage = view.sun.image
+        context.setTransform(view.ratio, 0, 0, view.ratio, 0, 0)
 
         fadeLeft = context.createLinearGradient(0, 0, width * .08, 0)
         fadeLeft.addColorStop(0, 'rgba(0, 0, 0, 1)')
@@ -172,18 +173,10 @@ const mountTerrain = (canvas) => {
 
     }
 
-    const draw = (time) => {
-
-        if(!width || !height) return
-
-        const t = time / 1000
+    const draw = (t, sun) => {
 
         context.clearRect(0, 0, width, height)
-
-        // Sobe e desce bem de leve, como se estivesse se pondo
-        const sunDrift = reduceMotion ? 0 : Math.sin(t * .4) * sunRadius * .05
-        const sunSize = (sunRadius + sun.padding) * 2
-        context.drawImage(sun.image, sunX - sunRadius - sun.padding, sunY - sunRadius - sun.padding + sunDrift, sunSize, sunSize)
+        context.drawImage(sunImage, sun.x, sun.y, sun.size, sun.size)
         context.lineJoin = 'round'
 
         // Da linha mais distante (topo) para a mais próxima (base)
@@ -236,39 +229,186 @@ const mountTerrain = (canvas) => {
 
     }
 
+    return { resize, draw }
+
+}
+
+const mountTerrain = (canvas) => {
+
+    if(!canvas) return
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const colors = readColors()
+
+    let renderer = null
+    let slow = false
+
+    // Um canvas que já foi WebGL não aceita contexto 2D: entra uma cópia limpa no lugar
+    const useFallback = (replace) => {
+
+        if(replace){
+            const copy = canvas.cloneNode()
+            canvas.replaceWith(copy)
+            canvas = copy
+        }
+
+        renderer = create2D(canvas, colors)
+        slow = true
+
+    }
+
+    try {
+
+        renderer = TerrainGL.create(canvas, {
+            lines: LINES,
+            near: parseHex(colors.near),
+            far: parseHex(colors.far),
+            background: parseHex(colors.background),
+        })
+
+        if(!renderer) useFallback(false)
+
+    } catch {
+        useFallback(true)
+    }
+
+    let width = 0
+    let height = 0
+    let frame = null
+    let visible = false
+    let level = 0
+    let sun = null
+    let sunRadius = 0
+    let lastTime = 0
+
+    const resize = () => {
+
+        const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * QUALITY[level].scale
+
+        width = canvas.clientWidth
+        height = canvas.clientHeight
+
+        if(!width || !height) return
+
+        canvas.width = Math.round(width * ratio)
+        canvas.height = Math.round(height * ratio)
+
+        sunRadius = Math.min(height * .14, width * .13)
+        sun = renderSun(sunRadius, ratio, colors)
+        renderer.resize({ width, height, ratio, sun })
+
+    }
+
+    const draw = (time) => {
+
+        if(!width || !height) return
+
+        const t = reduceMotion ? 0 : time / 1000
+        const edge = sunRadius + sun.padding
+
+        lastTime = time
+
+        // Sol encostado atrás do alto da ladeira: as cristas do fundo passam por cima dele.
+        // Sobe e desce bem de leve, como se estivesse se pondo
+        renderer.draw(t, {
+            x: width * .8 - edge,
+            y: height * .25 - edge + Math.sin(t * .4) * sunRadius * .05,
+            size: edge * 2,
+        })
+
+    }
+
+    // ---------- qualidade ----------
+
+    let samples = 0
+    let elapsed = 0
+    let previous = 0
+
+    const restartSampling = () => samples = elapsed = previous = 0
+
+    const measure = (time) => {
+
+        const delta = previous ? time - previous : 0
+
+        previous = time
+
+        // Aba em segundo plano ou pausa: não é lentidão
+        if(delta > 1000) return restartSampling()
+
+        samples++
+
+        if(samples > WARMUP_FRAMES) elapsed += delta
+        if(samples < WARMUP_FRAMES + SAMPLE_FRAMES) return
+
+        const average = elapsed / SAMPLE_FRAMES
+
+        if(average > QUALITY[level].limit){
+            level++
+            resize()
+            draw(time)
+        }
+
+        restartSampling()
+
+    }
+
+    // ---------- loop ----------
+
     const gate = Perf.gate()
 
     const loop = (time) => {
 
-        if(gate(time)) draw(time)
-        frame = visible ? requestAnimationFrame(loop) : null
+        frame = null
+
+        if(!visible || QUALITY[level].frozen) return
+
+        const interval = slow ? 1000 / 30 : QUALITY[level].interval || 0
+
+        if(gate(time) && time - lastTime >= interval - 2) draw(time)
+
+        measure(time)
+        frame = requestAnimationFrame(loop)
 
     }
 
     const start = () => {
 
-        if(reduceMotion){
-            draw(0)
-            return
-        }
+        if(reduceMotion || frame) return
 
-        if(!frame) frame = requestAnimationFrame(loop)
+        restartSampling()
+        frame = requestAnimationFrame(loop)
 
     }
 
-    new ResizeObserver(() => {
+    const resizeObserver = new ResizeObserver(() => {
         resize()
-        draw(performance.now())
-    }).observe(canvas)
+        // Parada: redesenha no mesmo ponto da onda
+        draw(QUALITY[level].frozen ? lastTime : performance.now())
+    })
 
     // Só anima enquanto a seção aparece na tela
-    new IntersectionObserver(([entry]) => {
+    const visibility = new IntersectionObserver((entries) => {
 
-        visible = entry.isIntersecting
+        visible = entries[entries.length - 1].isIntersecting
 
         if(visible) start()
 
-    }).observe(canvas)
+    })
+
+    const observe = () => {
+        resizeObserver.observe(canvas)
+        visibility.observe(canvas)
+    }
+
+    observe()
+
+    // Placa de vídeo resetou o contexto: segue no canvas 2D
+    canvas.addEventListener('webglcontextlost', () => {
+        resizeObserver.disconnect()
+        visibility.disconnect()
+        useFallback(true)
+        observe()
+    }, { once: true })
 
 }
 
