@@ -24,7 +24,7 @@
         ],
         "snapshot": "./assets/img/projects/live/instajus.webp",
         "snapshotThumb": "./assets/img/projects/live/instajus-thumb.webp",
-        "snapshotDate": "2026-12-22"
+        "snapshotDate": "2026-12-23"
     },
     {
         "name": "Wcar",
@@ -57,7 +57,7 @@
         ],
         "snapshot": "./assets/img/projects/live/caatingeek-shop.webp",
         "snapshotThumb": "./assets/img/projects/live/caatingeek-shop-thumb.webp",
-        "snapshotDate": "2026-12-22"
+        "snapshotDate": "2026-12-23"
     },
     {
         "name": "Elo CLI",
@@ -72,7 +72,7 @@
         ],
         "snapshot": "./assets/img/projects/live/elo-cli.webp",
         "snapshotThumb": "./assets/img/projects/live/elo-cli-thumb.webp",
-        "snapshotDate": "2026-12-22"
+        "snapshotDate": "2026-12-23"
     },
     {
         "name": "Trixer",
@@ -136,7 +136,7 @@
         ],
         "snapshot": "./assets/img/projects/live/caatingeek.webp",
         "snapshotThumb": "./assets/img/projects/live/caatingeek-thumb.webp",
-        "snapshotDate": "2026-12-22"
+        "snapshotDate": "2026-12-23"
     },
     {
         "name": "Mailton Carvalho Advocacia",
@@ -153,7 +153,7 @@
         ],
         "snapshot": "./assets/img/projects/live/mailton-carvalho-advocacia.webp",
         "snapshotThumb": "./assets/img/projects/live/mailton-carvalho-advocacia-thumb.webp",
-        "snapshotDate": "2026-12-22"
+        "snapshotDate": "2026-12-23"
     },
     {
         "name": "San Hosting",
@@ -198,6 +198,6 @@
         ],
         "snapshot": "./assets/img/projects/live/nails-design.webp",
         "snapshotThumb": "./assets/img/projects/live/nails-design-thumb.webp",
-        "snapshotDate": "2026-12-22"
+        "snapshotDate": "2026-12-23"
     }
 ]
