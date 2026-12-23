@@ -12,11 +12,32 @@
  */
 
 import Perf from './perf.js'
+import Beat from './beat.js'
 
 const PERSPECTIVE = 300
 const ANGLE = 75 * Math.PI / 180
 // Um quadrado da grade a cada 1,2s, como a animação em CSS
 const SECONDS_PER_CELL = 1.2
+
+let cells = 0
+let lastTime = 0
+
+/** Quantos quadrados o chão já andou. Com música, desliza até encaixar em um por bumbo */
+const travel = (time) => {
+
+    const elapsed = Math.max(0, time - lastTime) / 1000
+    const kicks = Beat.kicks()
+
+    lastTime = Math.max(time, lastTime)
+
+    if(kicks === null) return cells = (cells + elapsed / SECONDS_PER_CELL) % 1
+
+    const next = cells + elapsed / Beat.period()
+    const error = kicks - next
+
+    return cells = (next + (error - Math.round(error)) * Math.min(1, elapsed * 4) + 1) % 1
+
+}
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -139,6 +160,7 @@ const mountFloor = (floor) => {
     gl.uniform2f(u.angle, Math.cos(ANGLE), Math.sin(ANGLE))
 
     let cell = 50
+    let color = [1, .24, .67, .75]
     let ready = false
     let visible = false
 
@@ -159,7 +181,7 @@ const mountFloor = (floor) => {
         gl.uniform1f(u.ratio, canvas.width / Math.max(1, width))
         gl.uniform1f(u.cell, cell)
         gl.uniform1f(u.line, parseFloat(style.getPropertyValue('--grid-line')) || 2)
-        gl.uniform4f(u.color, ...parseColor(style.getPropertyValue('--grid-color').trim() || 'rgba(255, 60, 172, .75)'))
+        color = parseColor(style.getPropertyValue('--grid-color').trim() || 'rgba(255, 60, 172, .75)')
 
         ready = width > 0 && height > 0
 
@@ -169,7 +191,9 @@ const mountFloor = (floor) => {
 
         if(!ready) return
 
-        gl.uniform1f(u.shift, reduceMotion ? 0 : (time / 1000 / SECONDS_PER_CELL % 1) * cell)
+        gl.uniform1f(u.shift, reduceMotion ? 0 : travel(time) * cell)
+        // As linhas acendem no bumbo
+        gl.uniform4f(u.color, color[0], color[1], color[2], Math.min(1, color[3] * (reduceMotion ? 1 : 1 + Beat.pulse() * .4)))
         gl.clearColor(0, 0, 0, 0)
         gl.clear(gl.COLOR_BUFFER_BIT)
         gl.drawArrays(gl.TRIANGLES, 0, 3)

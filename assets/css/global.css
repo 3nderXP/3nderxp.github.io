@@ -388,7 +388,6 @@ p{
 }
 
 #navbar .ambient .bars i {
-    --beat: .6s;
     width: 2px;
     height: 100%;
     background: linear-gradient(to top, var(--cor-destaque), var(--cor-ciano));
@@ -396,22 +395,9 @@ p{
     transform-origin: center bottom;
 }
 
-#navbar .ambient .bars i:nth-child(2) { --beat: .85s; }
-#navbar .ambient .bars i:nth-child(3) { --beat: .5s; }
-#navbar .ambient .bars i:nth-child(4) { --beat: .7s; }
-
-@media (prefers-reduced-motion: no-preference) {
-
-    #navbar .ambient.is-playing .bars i {
-        animation: ambient-bar var(--beat) ease-in-out infinite alternate;
-    }
-
-}
-
-@keyframes ambient-bar {
-
-    to { transform: none; }
-
+/* Tocando, quem move as barras é o próprio som (assets/js/beat.js) */
+html:not(.music) :is(.ambient .bars i, .equalizer b) {
+    transition: transform .3s ease;
 }
 
 #navbar .menu-hamburguer {
@@ -2310,7 +2296,7 @@ p{
 
 @media (prefers-reduced-motion: no-preference) {
 
-    .project-panel .panel-media:hover .equalizer b {
+    html:not(.music) .project-panel .panel-media:hover .equalizer b {
         animation: equalize var(--beat) ease-in-out infinite alternate;
     }
 
@@ -5243,6 +5229,55 @@ i.icon-tanstack {
 @keyframes hint-drop {
 
     to { transform: translateY(8px); }
+
+}
+
+/* ---------- Na batida da música (assets/js/beat.js) ---------- */
+
+/* Só enquanto a bateria toca. --kick é o tempo entre dois bumbos, posto pelo script, que também
+   acerta o começo de cada animação */
+html.on-beat :is(#header .content .button.highlight:not(:empty), .scene-next .btn.primary, .contact .btn.primary, .review-next .btn.primary).in-view:not(:hover, :focus-visible) {
+    animation: beat-pop var(--kick) ease-out infinite;
+}
+
+html.on-beat .synth-bg .sun-glow {
+    animation: beat-sun var(--kick) ease-out infinite;
+}
+
+html.on-beat .scroll-hint.show svg {
+    animation: beat-hint var(--kick) steps(4) infinite;
+}
+
+/* A bola toca o chão no bumbo */
+html.on-beat #content .contact .ball-secret:not(.is-dribbling) :is(.voxel.ball, .ball-shadow) {
+    animation-duration: var(--kick);
+}
+
+@keyframes beat-pop {
+
+    0% { scale: 1.05; }
+    60%, 100% { scale: 1; }
+
+}
+
+@keyframes beat-sun {
+
+    0% {
+        opacity: 1;
+        transform: translateX(-50%) scale(1.72);
+    }
+
+    70%, 100% {
+        opacity: .8;
+        transform: translateX(-50%) scale(1.6);
+    }
+
+}
+
+@keyframes beat-hint {
+
+    0% { transform: translateY(8px); }
+    100% { transform: none; }
 
 }
 

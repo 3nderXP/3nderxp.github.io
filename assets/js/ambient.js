@@ -6,13 +6,10 @@
  */
 
 import Config from './config.js'
+import Beat from './beat.js'
 
 const VOLUME = .2
 const FADE = .9
-
-/** Em segundos: a introdução toca uma vez, depois fica entre os compassos 12 e 68 (82 BPM) */
-const BAR = 32268 * 4 / 44100
-const LOOP = { start: BAR * 12, end: BAR * 68 }
 
 const mount = (button) => {
 
@@ -22,6 +19,9 @@ const mount = (button) => {
     let output = null
     let playing = false
     let timer = null
+    let track = null
+
+    const bars = [...button.querySelectorAll('.bars i')]
 
     const render = () => {
 
@@ -52,7 +52,11 @@ const mount = (button) => {
         output.gain.value = 0
         output.connect(context.destination)
 
-        const response = await fetch(`${Config.urlBase}/assets/audio/ambient.mp3`)
+        // Andamento e loop da faixa ficam no ambient.json; sem ele, toca do mesmo jeito
+        const [response, info] = await Promise.all([
+            fetch(`${Config.urlBase}/assets/audio/ambient.mp3`),
+            fetch(`${Config.urlBase}/assets/audio/ambient.json`).then(data => data.ok ? data.json() : {}).catch(() => ({})),
+        ])
 
         if(!response.ok) throw new Error(`Failed to load ambient.mp3 (${response.status})`)
 
@@ -60,14 +64,21 @@ const mount = (button) => {
 
         source.buffer = await context.decodeAudioData(await response.arrayBuffer())
         source.loop = true
-        source.loopStart = LOOP.start
-        source.loopEnd = LOOP.end
+        // A introdução toca uma vez; depois fica no trecho que se repete
+        if(info.loop){
+            source.loopStart = info.loop.start
+            source.loopEnd = info.loop.end
+        }
+
         source.connect(output)
         source.start()
+        track = Beat.listen(context, source, context.currentTime, info)
 
         // Pausou enquanto baixava: fica pronta, parada no começo
-        if(playing) fade(VOLUME)
-        else context.suspend()
+        if(!playing) return context.suspend()
+
+        fade(VOLUME)
+        Beat.start(track, bars)
 
     }
 
@@ -80,8 +91,15 @@ const mount = (button) => {
         try {
 
             if(context){
+
                 await context.resume()
-                if(playing) fade(VOLUME)
+
+                // Ainda baixando: quem termina de carregar é que começa
+                if(playing && track){
+                    fade(VOLUME)
+                    Beat.start(track, bars)
+                }
+
             } else {
                 await load()
             }
@@ -92,6 +110,7 @@ const mount = (button) => {
             console.warn('Não foi possível tocar o som ambiente:', error)
             context?.close()
             context = null
+            track = null
             playing = false
             render()
 
@@ -103,6 +122,7 @@ const mount = (button) => {
 
         playing = false
         render()
+        Beat.stop()
         fade(0)
         timer = setTimeout(() => context?.suspend(), FADE * 1000)
 
