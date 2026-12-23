@@ -18,6 +18,7 @@ import Perf from './perf.js'
 import Floor from './floor.js'
 import Ambient from './ambient.js'
 import ServicesTree from './services-tree.js'
+import Hints from './hints.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
@@ -96,6 +97,9 @@ window.addEventListener('load', async () => {
     Animations.reveal(document.querySelectorAll('[data-reveal]'))
 
     renderRepos()
+
+    Hints.mountButtons()
+    Hints.mountScroll()
 
     Animations.refresh()
 

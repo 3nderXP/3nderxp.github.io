@@ -1,6 +1,5 @@
 import Utils from './utils.js'
 import View from './view.js'
-import Perf from './perf.js'
 
 /** Classe que liga o easter egg do elefante (assets/js/elephpant.js) em qualquer label de PHP */
 const phpClass = (name) => /^php/i.test(name || '') ? ' is-php' : ''
@@ -140,8 +139,12 @@ const renderProjects = async (container, projects, techs) => {
             ? `<div class="actions">${buttons.join('')}</div>`
             : `<span class="btn ghost disabled">${isSoon ? 'Em breve' : 'Sem link público'}</span>`
 
-        // Sem banner ainda: logo em voxel com poliedros e sol (assets/js/voxels.js)
-        const media = project.visual === 'voxel'
+        // Sem banner ainda: logo em voxel com poliedros e sol (assets/js/voxels.js). No celular entra
+        // um print dela (stillCover): os cinco canvas juntos travavam a rolagem
+        const isSmall = window.matchMedia(SMALL_SCREEN).matches
+        const media = project.visual === 'voxel' && isSmall && project.stillCover
+            ? `<div class="shot"><img class="image" src="${escapeHTML(project.stillCover)}" width="640" height="360" alt="Logo do projeto ${escapeHTML(project.name)}" data-name="${escapeHTML(project.name)}" loading="lazy" decoding="async"></div>`
+            : project.visual === 'voxel'
             ? `<div class="frame-voxel" role="img" aria-label="Logo do projeto ${escapeHTML(project.name)}">
                    <canvas class="voxel voxel-sun-bg" data-voxel="sun" aria-hidden="true"></canvas>
                    <canvas class="voxel voxel-logo" data-voxel="logo" data-text="${escapeHTML(project.name.toUpperCase())}" aria-hidden="true" title="Clique pra pular"></canvas>
@@ -149,7 +152,7 @@ const renderProjects = async (container, projects, techs) => {
                    <canvas class="voxel voxel-orbit two" data-voxel="tetra" data-tone="pink" aria-hidden="true"></canvas>
                    <canvas class="voxel voxel-orbit three" data-voxel="octa" data-tone="cyan" aria-hidden="true"></canvas>
                </div>`
-            : `<div class="shot"><img class="image" src="${escapeHTML(coverOf(project))}" alt="Captura de tela do projeto ${escapeHTML(project.name)}" data-site="${project.site ? escapeHTML(project.site) : ''}" data-snapshot="${project.snapshot ? escapeHTML(project.snapshot) : ''}" data-thumb="${project.snapshotThumb ? escapeHTML(project.snapshotThumb) : ''}" data-name="${escapeHTML(project.name)}" loading="lazy" decoding="async"></div>`
+            : `<div class="shot"><picture><source media="${SMALL_SCREEN}" srcset="${escapeHTML(smallCoverOf(project))}"><img class="image" src="${escapeHTML(project.image)}" width="960" height="540" alt="Captura de tela do projeto ${escapeHTML(project.name)}" data-name="${escapeHTML(project.name)}" loading="lazy" decoding="async"></picture></div>`
 
         const floaters = renderFloaters(index)
 
@@ -189,53 +192,11 @@ const renderProjects = async (container, projects, techs) => {
         </div>`
     container.classList.add('loaded')
 
-    const canHover = window.matchMedia('(pointer: fine)').matches
-
-    container.querySelectorAll('.frame .image').forEach(image => {
-
-        // Prints de página inteira têm alturas bem diferentes: o passeio do hover (topo até o
-        // fim) dura conforme a altura, senão página longa passa voando e curta se arrasta
-        image.addEventListener('load', () => {
-            const ratio = image.naturalHeight / Math.max(1, image.naturalWidth)
-            image.style.setProperty('--pan', `${Math.min(14, Math.max(3, ratio * 1.5)).toFixed(1)}s`)
-        })
-
-        // O quadro mostra a miniatura (só o topo); o print inteiro só vem quando alguém passa
-        // o mouse pra ver a página rolar. Celular e modo leve ficam só na miniatura.
-        if(!canHover) return
-
-        const media = image.closest('.panel-media')
-        let intent = null
-
-        const loadFull = async () => {
-
-            const full = image.dataset.snapshot
-
-            if(!full || !image.dataset.thumb || Perf.isLite() || image.dataset.fullLoaded) return
-
-            image.dataset.fullLoaded = 'true'
-
-            const loader = new Image()
-            loader.src = full
-
-            // Troca só depois de decodificada, fora da thread principal. Se falhar, fica a miniatura
-            try {
-                await loader.decode()
-                image.src = full
-            } catch {}
-
-        }
-
-        // Espera o mouse parar na print: rolando a página ele passa por cima de todas
-        media?.addEventListener('mouseenter', () => intent = setTimeout(loadFull, 250))
-        media?.addEventListener('mouseleave', () => clearTimeout(intent))
-
-    })
-
 }
 
-/** Capa do quadro: a miniatura do print mais recente; sem print, a imagem salva (o inteiro vem no hover) */
-const coverOf = (project) => project.snapshotThumb || project.image || ''
+/** Capa do celular (<capa>-sm.webp, 640x360), gerada junto com a do desktop (scripts/snapshots.mjs) */
+const SMALL_SCREEN = '(max-width: 853px)'
+const smallCoverOf = ({ image }) => image.replace(/\.\w+$/, '-sm.webp')
 
 const renderServices = async (container, services, techs) => {
 

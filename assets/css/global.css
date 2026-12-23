@@ -146,13 +146,26 @@ html, body {
     overflow-x: clip;
 }
 
-body{
+html {
     background-color: var(--cor-fundo);
+}
+
+body{
+    color: var(--cor-texto);
+}
+
+/* Luzes do fundo numa camada fixa própria: com background-attachment: fixed o navegador
+   redesenhava a tela inteira a cada passo da rolagem */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
         radial-gradient(ellipse at 10% 40%, rgba(123, 44, 255, .12), transparent 50%),
         radial-gradient(ellipse at 90% 75%, rgba(255, 60, 172, .08), transparent 50%);
-    background-attachment: fixed;
-    color: var(--cor-texto);
+    will-change: transform;
 }
 
 /* Scanlines CRT por cima de tudo, sem bloquear cliques */
@@ -442,6 +455,17 @@ p{
     -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
 }
 
+/* Clarão do horizonte: degradê no lugar de um box-shadow de 80px */
+.synth-bg::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--horizon);
+    height: 80px;
+    background: linear-gradient(to top, rgba(255, 60, 172, .42), rgba(255, 60, 172, .14) 35%, transparent);
+}
+
 .synth-bg .sun,
 .synth-bg .sun-glow {
     position: absolute;
@@ -485,7 +509,6 @@ p{
     height: var(--horizon);
     background: linear-gradient(to bottom, var(--cor-horizonte), var(--cor-fundo));
     border-top: 2px solid var(--cor-destaque);
-    box-shadow: 0 0 30px var(--cor-destaque), 0 0 80px rgba(255, 60, 172, .5);
     perspective: 300px;
     perspective-origin: 50% 0;
     overflow: hidden;
@@ -1824,6 +1847,16 @@ p{
     perspective: 1400px;
 }
 
+/* O quadro acompanha a print (16:9): nada de corte. Só o do convite final é livre */
+.project-panel:not(.scene-next, .skeleton) :is(.panel-media, .frame) {
+    height: auto;
+}
+
+.project-panel:not(.scene-next) .frame > :is(.shot, .frame-voxel, .frame-banner) {
+    flex: none;
+    aspect-ratio: 16 / 9;
+}
+
 /* ---- Palco ---- */
 
 .is-cinema .projects-stage {
@@ -1900,7 +1933,19 @@ p{
 
 .is-cinema .panel-media {
     position: absolute;
-    height: auto;
+}
+
+/* --w e --h: o espaço que a cena reserva. O quadro usa o máximo que couber nele em 16:9
+   (34px = barra do navegador + borda) */
+.is-cinema .project-panel:not(.scene-next) .panel-media {
+    width: min(var(--w), (var(--h) - 34px) * 16 / 9);
+}
+
+.is-cinema .project-panel:is(.scene-right, .scene-left, .scene-zoom, .scene-spin) .panel-media {
+    top: 64px;
+    bottom: 0;
+    height: fit-content;
+    margin: auto 0;
 }
 
 /* A área do texto não rouba o mouse da print que passa por baixo dela */
@@ -1920,10 +1965,9 @@ p{
 
 /* Texto à esquerda, quadro à direita */
 .is-cinema .project-panel.scene-right .panel-media {
-    top: 19vh;
+    --w: min(51vw, 880px);
+    --h: 66vh;
     right: calc(var(--edge) + 14px);
-    width: min(51vw, 880px);
-    height: 62vh;
 }
 
 .is-cinema .project-panel.scene-right .panel-info {
@@ -1939,10 +1983,9 @@ p{
 
 /* O contrário */
 .is-cinema .project-panel.scene-left .panel-media {
-    top: 19vh;
+    --w: min(51vw, 880px);
+    --h: 66vh;
     left: var(--edge);
-    width: min(51vw, 880px);
-    height: 62vh;
 }
 
 .is-cinema .project-panel.scene-left .panel-info {
@@ -1958,11 +2001,11 @@ p{
 
 /* Quadro no centro, dados embaixo em duas colunas */
 .is-cinema .project-panel.scene-horizon .panel-media {
+    --w: 60vw;
+    --h: 49vh;
     top: 92px;
     left: 0;
     right: 0;
-    width: min(60vw, 96vh);
-    height: 49vh;
     margin: 0 auto;
 }
 
@@ -1985,12 +2028,11 @@ p{
 .is-cinema .project-panel.scene-horizon .cta { grid-area: cta; padding-top: 6px; }
 .is-cinema .project-panel.scene-horizon .panel-glow { left: 50%; top: 36%; }
 
-/* Quadro enorme vazando pela direita, texto no pé */
+/* Quadro enorme encostado na direita, texto no pé */
 .is-cinema .project-panel.scene-zoom .panel-media {
-    top: 12vh;
-    right: -5vw;
-    width: 63vw;
-    height: 76vh;
+    --w: 57vw;
+    --h: 78vh;
+    right: 56px;
 }
 
 .is-cinema .project-panel.scene-zoom .panel-info {
@@ -2027,20 +2069,19 @@ p{
 .is-cinema .project-panel.scene-poster .cta { grid-area: 6 / 2; }
 
 .is-cinema .project-panel.scene-poster .panel-media {
+    --w: min(52vw, 860px);
+    --h: 55vh;
     left: var(--edge);
     bottom: 7vh;
-    width: min(52vw, 860px);
-    height: 53vh;
 }
 
 .is-cinema .project-panel.scene-poster .panel-glow { left: 34%; top: 60%; }
 
-/* Quadro em pé, quase quadrado */
+/* Quadro à esquerda, um pouco menor */
 .is-cinema .project-panel.scene-spin .panel-media {
-    top: 14vh;
-    left: calc(var(--edge) + 5vw);
-    width: min(42vw, 720px);
-    height: 72vh;
+    --w: min(48vw, 800px);
+    --h: 66vh;
+    left: calc(var(--edge) + 2vw);
 }
 
 .is-cinema .project-panel.scene-spin .panel-info {
@@ -2180,16 +2221,40 @@ p{
 }
 
 .project-panel .frame {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     width: 100%;
     height: 100%;
     border-radius: 16px;
-    overflow: hidden;
     background: #000000;
     border: 1px solid rgba(255, 255, 255, .14);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 60px color-mix(in srgb, var(--accent) 35%, transparent);
     transform-origin: center center;
+}
+
+/* Brilho em volta do quadro: degradê em vez de box-shadow, que é borrado na hora de desenhar.
+   Fica atrás do conteúdo, por isso quem corta os cantos são os filhos, e não o quadro */
+:is(.project-panel .frame, #content .process-screen)::before {
+    content: '';
+    position: absolute;
+    inset: -22% -16%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 50%, transparent) 40%, color-mix(in srgb, var(--accent) 24%, transparent) 70%, color-mix(in srgb, var(--accent) 7%, transparent) 88%, transparent);
+}
+
+:is(.project-panel .frame, #content .process-screen) > .bar {
+    border-radius: 15px 15px 0 0;
+}
+
+:is(.project-panel .frame, #content .process-screen) > :last-child {
+    border-radius: 0 0 15px 15px;
+    overflow: hidden;
+}
+
+.project-panel .shot picture {
+    display: contents;
 }
 
 :is(.project-panel .frame, #content .process-screen) .bar {
@@ -2356,28 +2421,19 @@ p{
     gap: 10px;
 }
 
-/* No hover a captura "rola" até o fim, como se navegasse no site */
+/* Print 16:9 do projeto */
 .project-panel .frame .shot {
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    container-type: size;
 }
 
-/* Anda com transform (e não object-position) pra não repintar a print a cada quadro */
 .project-panel .frame .image {
     display: block;
     width: 100%;
-    height: auto;
-    min-height: 100%;
+    height: 100%;
     object-fit: cover;
     object-position: top center;
-    /* --pan: duração proporcional à altura do print (sections.js), velocidade parecida em todos */
-    transition: transform var(--pan, 6s) ease-in-out;
-}
-
-.project-panel .panel-media:hover .image {
-    transform: translateY(calc(100cqh - 100%));
 }
 
 .project-panel .panel-info {
@@ -2459,6 +2515,7 @@ p{
 
 .project-panel .floater-inner {
     display: block;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 26%, transparent), transparent);
     rotate: var(--r);
     transition: transform .6s cubic-bezier(.2, .7, .3, 1);
 }
@@ -2473,7 +2530,6 @@ p{
     stroke-width: 3;
     stroke-linejoin: round;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 6px var(--tone));
     opacity: .85;
 }
 
@@ -2496,12 +2552,27 @@ p{
 @media (max-width: 853px) {
 
     .project-panel .floaters.front,
-    .project-panel .floater:nth-child(n + 4) {
+    .project-panel .floater:nth-child(n + 4),
+    .project-panel .floater:has(.mini-sun) {
         display: none;
     }
 
     .project-panel .floaters {
         opacity: .5;
+    }
+
+    /* Sombra borrada em texto corrido pesa pra desenhar, e o 3D só existe no desktop */
+    .project-panel .panel-info :is(.name, .description) {
+        text-shadow: none;
+    }
+
+    .project-panel .panel-media {
+        perspective: none;
+    }
+
+    /* No celular o .panel-glow já faz a luz do quadro */
+    .project-panel .frame::before {
+        display: none;
     }
 
     #navbar .ambient {
@@ -2668,12 +2739,12 @@ p{
     --accent: var(--cor-destaque);
     display: flex;
     flex-direction: column;
+    position: relative;
+    isolation: isolate;
     height: min(66vh, 600px);
     border-radius: 16px;
-    overflow: hidden;
     background: #0b0220;
     border: 1px solid rgba(255, 255, 255, .16);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, .55), 0 0 60px rgba(255, 60, 172, .25);
 }
 
 #content .process-screen .chips {
@@ -3254,6 +3325,16 @@ p{
         min-height: 300px;
     }
 
+    /* A luz faria parte da camada que é redesenhada a cada cena */
+    #content .process-screen::before {
+        display: none;
+    }
+
+    #content .process-view {
+        perspective: none;
+    }
+
+
     /* O navegador fica no topo e as etapas passam embaixo, uma de cada vez */
     #content .process.is-animated .process-view {
         position: sticky;
@@ -3287,7 +3368,7 @@ p{
 
     #content .process.is-animated .step {
         position: sticky;
-        top: calc(88px + max(46vh, 300px) + 28px);
+        top: calc(88px + max(46vh, 300px) + 72px);
         align-content: start;
         height: calc(46vh * var(--span, 1));
     }
@@ -3300,6 +3381,49 @@ p{
         opacity: 0;
     }
 
+    /* Andamento: o traço enche com a rolagem e cada bolinha acende na etapa dela */
+    #content .process-trail {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        height: 14px;
+        margin-top: 30px;
+    }
+
+    #content .process-trail::before,
+    #content .process-trail .fill {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 6px;
+        height: 2px;
+        border-radius: 1px;
+        background: #4a3a6e;
+    }
+
+    #content .process-trail .fill {
+        background: linear-gradient(90deg, var(--cor-destaque), var(--cor-ciano));
+        transform: scaleX(0);
+        transform-origin: left center;
+        will-change: transform;
+    }
+
+    #content .process-trail b {
+        position: relative;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--cor-fundo);
+        border: 2px solid #4a3a6e;
+        transition: background .3s ease, border-color .3s ease;
+    }
+
+    #content .process-trail b.lit {
+        background: var(--cor-destaque);
+        border-color: var(--cor-destaque);
+    }
+
     #content .process-screen .bubble {
         max-width: 86%;
         padding: 8px 12px;
@@ -3308,7 +3432,7 @@ p{
 
     #content .process-view .toast {
         right: -8px;
-        bottom: -16px;
+        bottom: 28px;
         gap: 8px;
         padding: 7px 12px 7px 8px;
         font-size: 8pt;
@@ -3802,10 +3926,6 @@ p{
 
 @media (prefers-reduced-motion: reduce) {
 
-    .project-panel .frame .image {
-        animation: none;
-        transition: none;
-    }
 
 }
 
@@ -3900,7 +4020,8 @@ p{
     border-radius: 28px;
     scroll-snap-align: center;
     background: rgba(21, 6, 52, .5);
-    transition: transform .5s ease, opacity .5s ease, border-color .5s ease, box-shadow .5s ease;
+    box-shadow: none;
+    transition: transform .5s ease, opacity .5s ease, border-color .5s ease;
 }
 
 /* Fixa: os cards fora do centro ficam menores e apagados */
@@ -3914,7 +4035,39 @@ p{
     opacity: 1;
     transform: none;
     border-color: rgba(255, 60, 172, .55);
-    box-shadow: 0 0 40px rgba(255, 60, 172, .2), 0 30px 80px rgba(0, 0, 0, .4);
+}
+
+/* Brilho do depoimento em destaque: preso no card, então anda junto com ele */
+#content .reviews-stage .review.active {
+    box-shadow: 0 0 38px rgba(255, 60, 172, .3);
+}
+
+/* Rolando de lado (celular): o fundo fica parado na tela enquanto os cards passam */
+#content .reviews-stage:not(.is-pinned) {
+    display: grid;
+    grid-template-columns: max-content;
+    /* Centralizado, o que sobra vazaria pros dois lados e a lista abriria no meio */
+    justify-content: start;
+}
+
+#content .reviews-stage:not(.is-pinned) .reviews-bg {
+    position: sticky;
+    left: 0;
+    grid-area: 1 / 1;
+    width: 100vw;
+}
+
+#content .reviews-stage:not(.is-pinned) .reviews-progress {
+    grid-area: 2 / 1;
+    justify-self: start;
+    /* 100% aqui seria a largura da lista inteira */
+    width: 100vw;
+}
+
+#content .reviews-stage:not(.is-pinned) .reviews-track {
+    grid-area: 1 / 1;
+    padding-top: 60px;
+    padding-bottom: 60px;
 }
 
 #content .review .review-number {
@@ -4968,6 +5121,131 @@ i.icon-tanstack {
     background: url('../img/techs/tanstack.svg') center / contain no-repeat;
 }
 
+/* ---------- Convites: botões principais e indicador de rolagem ---------- */
+
+/* Reflexo que atravessa os botões principais; só roda com o botão na tela (assets/js/hints.js) */
+:is(.btn.primary, #header .content .button.highlight) {
+    position: relative;
+    overflow: hidden;
+}
+
+:is(.btn.primary, #header .content .button.highlight)::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 45%;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+    transform: translateX(-110%);
+}
+
+/* Contorno neon e respiro leve no convite principal de cada momento */
+@media (prefers-reduced-motion: no-preference) {
+
+    :is(.btn.primary, #header .content .button.highlight).in-view::after {
+        animation: cta-shine 4.5s ease-in-out infinite;
+    }
+
+    :is(#header .content .button.highlight:not(:empty), .scene-next .btn.primary, .contact .btn.primary, .review-next .btn.primary).in-view {
+        animation: cta-breathe 2.25s ease-in-out infinite alternate;
+    }
+
+    .is-off :is(.btn.primary, .btn.primary::after),
+    .btn.primary:is(:hover, :focus-visible) {
+        animation: none;
+    }
+
+}
+
+@keyframes cta-shine {
+
+    0%, 55% { transform: translateX(-110%); }
+    85%, 100% { transform: translateX(240%); }
+
+}
+
+@keyframes cta-breathe {
+
+    to { scale: 1.045; }
+
+}
+
+.btn span[aria-hidden] {
+    display: inline-block;
+    transition: translate .25s ease;
+}
+
+.btn:is(:hover, :focus-visible) span[aria-hidden] {
+    translate: 0 -3px;
+}
+
+.btn[href^="#"]:is(:hover, :focus-visible) span[aria-hidden] {
+    translate: 0 3px;
+}
+
+.scroll-hint {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: none;
+    background: radial-gradient(closest-side, rgba(11, 2, 32, .85), transparent);
+    translate: -50% 12px;
+    opacity: 0;
+    visibility: hidden;
+    cursor: pointer;
+    transition: opacity .4s ease, translate .4s ease, visibility .4s;
+}
+
+.scroll-hint.show {
+    translate: -50% 0;
+    opacity: 1;
+    visibility: visible;
+}
+
+.scroll-hint span {
+    font-family: var(--font-display);
+    font-size: 9pt;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--cor-ciano);
+}
+
+/* No meio de uma cena fica só a seta, pra não brigar com o texto dela */
+.scroll-hint:not(.with-label) span {
+    display: none;
+}
+
+.scroll-hint svg {
+    display: block;
+    width: 44px;
+    height: auto;
+    shape-rendering: crispEdges;
+}
+
+/* Desce em degraus, como sprite de jogo antigo */
+@media (prefers-reduced-motion: no-preference) {
+
+    .scroll-hint.show svg {
+        animation: hint-drop 1.2s steps(4) infinite alternate;
+    }
+
+}
+
+@keyframes hint-drop {
+
+    to { transform: translateY(8px); }
+
+}
+
 /* ---------- Desempenho ---------- */
 
 /* Modo leve (assets/js/perf.js): sem blur de vidro, sem sombras grandes e sem brilho nos
@@ -4988,17 +5266,30 @@ html.lite #sidebar {
     background: rgba(13, 4, 32, .97);
 }
 
-html.lite #content .review,
+html.lite #content .review:not(.active),
 html.lite .wrapper.loaded {
     box-shadow: none !important;
 }
 
-html.lite #content .process-screen,
-html.lite .project-panel .frame {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent) !important;
+html.lite canvas.voxel,
+html.lite .ball-shadow,
+html.lite .process-screen .hero-product {
+    filter: none !important;
 }
 
-html.lite canvas.voxel,
-html.lite .project-panel .floater svg {
-    filter: none;
+/* Máscara obriga a desenhar em separado e recortar a cada quadro; o esmaecido mal aparece */
+html.lite .synth-bg .stars {
+    mask-image: none;
+    -webkit-mask-image: none;
+}
+
+/* O mesmo sol já com as faixas recortadas */
+html.lite .synth-bg .sun {
+    background: url('../img/sun.svg') center / 100% 100% no-repeat;
+    mask-image: none;
+    -webkit-mask-image: none;
+}
+
+html.lite .synth-bg .sun-glow {
+    animation: none;
 }

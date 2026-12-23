@@ -22,8 +22,6 @@
             "linux",
             "githubactions"
         ],
-        "snapshot": "./assets/img/projects/live/instajus.webp",
-        "snapshotThumb": "./assets/img/projects/live/instajus-thumb.webp",
         "snapshotDate": "2026-12-23"
     },
     {
@@ -54,8 +52,6 @@
             "linux",
             "githubactions"
         ],
-        "snapshot": "./assets/img/projects/live/caatingeek-shop.webp",
-        "snapshotThumb": "./assets/img/projects/live/caatingeek-shop-thumb.webp",
         "snapshotDate": "2026-12-23"
     },
     {
@@ -63,14 +59,12 @@
         "category": "CLI · Open source",
         "accent": "#5fd35f",
         "description": "Organiza mods, resource packs, shaders e configs do Minecraft em instâncias separadas, sem depender de launcher. Interativa quando você quer um guia, scriptável quando quer velocidade.",
-        "image": "./assets/img/projects/elo-cli.webp",
+        "image": "./assets/img/projects/live/elo-cli.webp",
         "site": "https://elo-cli.netlify.app/",
         "link": "https://github.com/3nderXP/elo",
         "stacks": [
             "bash"
         ],
-        "snapshot": "./assets/img/projects/live/elo-cli.webp",
-        "snapshotThumb": "./assets/img/projects/live/elo-cli-thumb.webp",
         "snapshotDate": "2026-12-23"
     },
     {
@@ -79,6 +73,7 @@
         "accent": "#8b5cf6",
         "description": "Diretório de comunidades do Matrix, tipo um Disboard: Spaces e Rooms com busca, categorias, tags e página própria, entrada direta via matrix.to e moderação contra spam. Código privado.",
         "visual": "voxel",
+        "stillCover": "./assets/img/projects/trixer-sm.webp",
         "status": "soon",
         "link": "#",
         "stacks": [
@@ -133,8 +128,6 @@
             "js",
             "netlify"
         ],
-        "snapshot": "./assets/img/projects/live/caatingeek.webp",
-        "snapshotThumb": "./assets/img/projects/live/caatingeek-thumb.webp",
         "snapshotDate": "2026-12-23"
     },
     {
@@ -150,8 +143,6 @@
             "tailwind",
             "js"
         ],
-        "snapshot": "./assets/img/projects/live/mailton-carvalho-advocacia.webp",
-        "snapshotThumb": "./assets/img/projects/live/mailton-carvalho-advocacia-thumb.webp",
         "snapshotDate": "2026-12-23"
     },
     {
@@ -187,7 +178,7 @@
         "category": "Site institucional",
         "accent": "#ffaba1",
         "description": "Estúdio de unhas: serviços (mani & pedi, esmaltação, unha em gel e reparos) e chamada pra agendamento.",
-        "image": "./assets/img/projects/nails_design_project.webp",
+        "image": "./assets/img/projects/live/nails-design.webp",
         "site": "https://3nderxp.github.io/nails_design/",
         "link": "https://3nderxp.github.io/nails_design/",
         "stacks": [
@@ -195,8 +186,6 @@
             "css",
             "js"
         ],
-        "snapshot": "./assets/img/projects/live/nails-design.webp",
-        "snapshotThumb": "./assets/img/projects/live/nails-design-thumb.webp",
         "snapshotDate": "2026-12-23"
     }
 ]

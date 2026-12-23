@@ -12,6 +12,8 @@
 const root = document.documentElement
 const STORAGE_KEY = 'perf-lite'
 const FRAME_LITE = 1000 / 30
+// Sem rolar por este tempo (ms), os canvas voltam a animar
+const SCROLL_REST = 150
 
 const isLite = () => root.classList.contains('lite')
 
@@ -25,17 +27,24 @@ const enable = () => {
 
 }
 
+let lastScroll = -Infinity
+
+window.addEventListener('scroll', () => lastScroll = performance.now(), { passive: true })
+
 /**
- * Porteiro de quadros de um loop de animação: no modo leve só deixa desenhar a cada ~33ms.
+ * Porteiro de quadros de um loop de animação. No modo leve só deixa desenhar a cada ~33ms e para
+ * enquanto a página rola: o aparelho fica inteiro pra rolagem, e parado por um instante ninguém nota.
  * Uso: const gate = Perf.gate(); no tick, if(!gate(now)) return agendar o próximo.
+ * @param {{ duringScroll?: boolean }} [options] duringScroll: continua desenhando na rolagem
  */
-const gate = () => {
+const gate = ({ duringScroll = false } = {}) => {
 
     let last = 0
 
     return (now) => {
 
         if(!isLite()) return true
+        if(!duringScroll && now - lastScroll < SCROLL_REST) return false
         if(now - last < FRAME_LITE - 2) return false
 
         last = now

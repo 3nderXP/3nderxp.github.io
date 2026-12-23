@@ -976,6 +976,9 @@ const mount = (canvases) => {
 
     window.addEventListener('scroll', () => {
 
+        // No modo leve eles esperam a rolagem acabar: o empurrão acumulado viraria um tranco
+        if(Perf.isLite()) return
+
         const delta = window.scrollY - lastScroll
 
         lastScroll = window.scrollY

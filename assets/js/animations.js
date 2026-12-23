@@ -1,4 +1,5 @@
 import SmoothScroll from './smooth-scroll.js'
+import Perf from './perf.js'
 
 const { gsap, ScrollTrigger } = window
 
@@ -64,7 +65,9 @@ const reveal = (elements) => {
 /** Conteúdo do header afunda e some devagar enquanto a página desce */
 const hero = (header) => {
 
-    if(!canAnimate() || !header) return
+    // No celular o toque rola direto na placa de vídeo e o texto, movido por aqui, chegava
+    // atrasado e tremia
+    if(!canAnimate() || !header || !window.matchMedia(DESKTOP).matches) return
 
     gsap.to(header.querySelector('.content'), {
         yPercent: 18,
@@ -253,7 +256,7 @@ const addScene = (timeline, panel, index, isLast) => {
 /**
  * Projetos num palco só: a tela trava (CSS sticky) e o scroll conduz a cena. Cada projeto entra,
  * mostra os dados aos poucos e dá lugar ao próximo, cada um com a sua coreografia (SCENES).
- * No celular viram uma sequência normal, com o quadro e o texto chegando de lados alternados.
+ * No celular viram uma sequência normal: quadro e texto entram uma vez, de lados alternados.
  */
 const projects = (container) => {
 
@@ -343,26 +346,27 @@ const projects = (container) => {
 
     })
 
+    // No celular cada projeto entra uma vez só, sem acompanhar a rolagem: recalcular o quadro a cada
+    // movimento do dedo era o que travava. No fim o clearProps devolve a camada pra placa de vídeo
     mm.add('(max-width: 853px)', () => {
 
         panels.forEach((panel, index) => {
 
             const side = index % 2 ? -1 : 1
-
-            gsap.fromTo(panel.querySelector('.frame'),
-                { x: side * 90, rotateY: side * -45, rotateX: 12, scale: .85, opacity: 0 },
-                { x: 0, rotateY: 0, rotateX: 0, scale: 1, opacity: 1, ease: 'power1.out',
-                  scrollTrigger: { trigger: panel, start: 'top 95%', end: 'top 45%', scrub: true } },
-            )
-
-            gsap.from(panel.querySelector('.panel-info').children, {
-                x: side * -40,
+            const enter = (element, x) => gsap.from(element, {
+                x,
                 opacity: 0,
                 duration: .6,
                 ease: 'power3.out',
-                stagger: .1,
-                scrollTrigger: { trigger: panel.querySelector('.panel-info'), start: 'top 85%', once: true },
+                clearProps: 'transform,opacity',
+                // Só mexe no elemento quando ele vai entrar: 26 blocos esperando escondidos custavam
+                // em todo quadro, na página inteira
+                immediateRender: false,
+                scrollTrigger: { trigger: element, start: 'top 102%', once: true },
             })
+
+            enter(panel.querySelector('.frame'), side * 60)
+            enter(panel.querySelector('.panel-info'), side * -40)
 
         })
 
@@ -488,13 +492,12 @@ const process = (section) => {
     const all = (selector) => screen.parentElement.querySelectorAll(selector)
     const late = { immediateRender: false }
 
+    /** Sem scrollTrigger a linha do tempo nasce parada, e quem chama decide quando ela anda */
     const build = (scrollTrigger) => {
 
         section.classList.add('is-animated')
 
-        const update = () => {
-
-            const current = Math.max(0, starts.findLastIndex(start => timeline.time() + .02 >= start))
+        const mark = (current) => {
 
             steps.forEach((step, index) => {
                 step.classList.toggle('lit', index <= current)
@@ -504,14 +507,19 @@ const process = (section) => {
 
         }
 
+        const update = () => mark(Math.max(0, starts.findLastIndex(start => timeline.time() + .02 >= start)))
+
         const timeline = gsap.timeline({
             defaults: { ease: 'none' },
-            onUpdate: () => update(),
-            scrollTrigger: { scrub: .4, invalidateOnRefresh: true, ...scrollTrigger },
+            ...(scrollTrigger
+                ? { onUpdate: () => update(), scrollTrigger: { scrub: .4, invalidateOnRefresh: true, ...scrollTrigger } }
+                : { paused: true }),
         })
 
+        // O giro redesenha o navegador inteiro a cada quadro: só onde sobra placa de vídeo
+        if(scrollTrigger && !Perf.isLite()) timeline.fromTo(screen, { rotateY: -24, rotateX: 10 }, { rotateY: 0, rotateX: 0, duration: delivery }, 0)
+
         timeline
-            .fromTo(screen, { rotateY: -24, rotateX: 10 }, { rotateY: 0, rotateX: 0, duration: delivery }, 0)
 
             // 1. Conversa: a ideia chega
             .fromTo(all('.bubble'), { opacity: 0, y: 40, scale: .7 }, { opacity: 1, y: 0, scale: 1, duration: .12, ease: 'back.out(1.6)', stagger: .2 }, .02)
@@ -552,14 +560,16 @@ const process = (section) => {
             .set({}, {}, total)
 
         // O traço de cada etapa chega na próxima bolinha bem na hora em que ela acende
-        steps.forEach((step, index) => timeline.fromTo(step, { '--fill': 0 }, { '--fill': 1, duration: STEP_SPANS[index] }, starts[index]))
+        if(scrollTrigger) steps.forEach((step, index) => timeline.fromTo(step, { '--fill': 0 }, { '--fill': 1, duration: STEP_SPANS[index] }, starts[index]))
 
-        update()
+        mark(0)
 
-        return () => {
+        const clear = () => {
             section.classList.remove('is-animated')
             steps.forEach(step => step.classList.remove('lit', 'is-current', 'is-past'))
         }
+
+        return { timeline, mark, clear }
 
     }
 
@@ -576,7 +586,7 @@ const process = (section) => {
         reserveHeight()
         ScrollTrigger.addEventListener('refreshInit', reserveHeight)
 
-        const clear = build({ trigger: wrapper, start: 'top 45%', end: 'bottom bottom' })
+        const { clear } = build({ trigger: wrapper, start: 'top 45%', end: 'bottom bottom' })
 
         return () => {
             ScrollTrigger.removeEventListener('refreshInit', reserveHeight)
@@ -586,12 +596,65 @@ const process = (section) => {
 
     })
 
-    // Cada etapa começa quando chega embaixo do navegador (mesma posição do sticky no CSS)
-    mm.add('(max-width: 853px)', () => build({
-        trigger: list,
-        start: () => `top ${parseFloat(getComputedStyle(steps[0]).top) || window.innerHeight * .6}px`,
-        end: () => `+=${steps.reduce((height, step) => height + step.offsetHeight, 0)}`,
-    }))
+    // No celular a rolagem só escolhe a etapa; a cena dela toca sozinha até ficar completa. Presa ao
+    // dedo, eram dezenas de elementos recalculados a cada movimento
+    mm.add('(max-width: 853px)', () => {
+
+        const { timeline, mark, clear } = build()
+        const trail = document.createElement('div')
+
+        trail.className = 'process-trail'
+        trail.innerHTML = `<i class="fill"></i>${'<b></b>'.repeat(steps.length)}`
+        screen.after(trail)
+
+        const fill = trail.querySelector('.fill')
+        const dots = trail.querySelectorAll('b')
+
+        // Onde cada cena está completa: logo antes de começar a dar lugar à próxima
+        const scenes = [plan - .16, development - .37, delivery - .11, total]
+        let current = -1
+
+        const play = (index) => {
+
+            if(index === current) return
+
+            const target = scenes[index]
+            // Voltando, ou pulando etapas, não faz a pessoa esperar o caminho todo
+            const isNext = index === current + 1
+
+            current = index
+            mark(index)
+            dots.forEach((dot, position) => dot.classList.toggle('lit', position <= index))
+            timeline.tweenTo(target, { duration: isNext ? Math.abs(target - timeline.time()) * 1.1 : .7, ease: 'none', overwrite: true })
+
+        }
+
+        const trigger = ScrollTrigger.create({
+            trigger: list,
+            // Começa um pouco antes de a primeira etapa parar embaixo do navegador
+            start: () => `top ${(parseFloat(getComputedStyle(steps[0]).top) || window.innerHeight * .6) + 120}px`,
+            end: () => `+=${steps.reduce((height, step) => height + step.offsetHeight, 0) + 120}`,
+            invalidateOnRefresh: true,
+            onUpdate: ({ progress, isActive }) => {
+
+                const index = Math.max(0, starts.findLastIndex(start => progress * total >= start))
+                const inside = Math.min(1, (progress * total - starts[index]) / STEP_SPANS[index])
+
+                fill.style.transform = `scaleX(${(index + inside) / steps.length})`
+
+                if(isActive || progress > 0) play(index)
+
+            },
+            onEnter: () => play(0),
+        })
+
+        return () => {
+            trigger.kill()
+            trail.remove()
+            clear()
+        }
+
+    })
 
 }
 
@@ -688,6 +751,28 @@ const reviews = (stage) => {
             wrapper.style.height = ''
             stage.classList.remove('is-pinned')
             delete stage.reviewsTrigger
+        }
+
+    })
+
+    // No celular a seção rola de lado: a palavra gigante do fundo anda junto, até mostrar o fim
+    mm.add('(max-width: 853px)', () => {
+
+        const slideWord = () => {
+
+            const progress = stage.scrollLeft / Math.max(1, stage.scrollWidth - stage.clientWidth)
+            const hidden = Math.max(0, word.offsetWidth - stage.clientWidth * .95)
+
+            word.style.transform = `translateX(${-progress * hidden}px)`
+
+        }
+
+        stage.addEventListener('scroll', slideWord, { passive: true })
+        slideWord()
+
+        return () => {
+            stage.removeEventListener('scroll', slideWord)
+            word.style.transform = ''
         }
 
     })

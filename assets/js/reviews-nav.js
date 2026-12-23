@@ -96,6 +96,7 @@ const mount = (stage) => {
         if(!pinned() && total > 0){
             count.textContent = String(index + 1).padStart(2, '0')
             fill.style.transform = `scaleX(${total > 1 ? index / (total - 1) : 1})`
+            cards().forEach((card, position) => card.classList.toggle('active', position === index))
         }
 
     }

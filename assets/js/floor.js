@@ -146,7 +146,7 @@ const mountFloor = (floor) => {
 
         const width = floor.clientWidth
         const height = floor.clientHeight
-        const ratio = Math.min(window.devicePixelRatio || 1, 2)
+        const ratio = Math.min(window.devicePixelRatio || 1, Perf.isLite() ? 1.25 : 2)
         const style = getComputedStyle(floor)
 
         cell = parseFloat(style.getPropertyValue('--grid-size')) || 50

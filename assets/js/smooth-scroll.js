@@ -45,7 +45,9 @@ const to = (target, { immediate = false, offset } = {}) => {
 
 const mount = () => {
 
-    if(lenis || reduceMotion() || typeof window.Lenis !== 'function') return
+    // No toque a rolagem é a nativa, e o Lenis ficaria rodando a cada quadro à toa. Os links "#secao"
+    // rolam suave pelo CSS (html:not(.lenis))
+    if(lenis || reduceMotion() || typeof window.Lenis !== 'function' || window.matchMedia('(pointer: coarse)').matches) return
 
     lenis = new window.Lenis({
         lerp: .09,

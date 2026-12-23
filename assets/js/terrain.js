@@ -354,7 +354,7 @@ const mountTerrain = (canvas) => {
 
     // ---------- loop ----------
 
-    const gate = Perf.gate()
+    const gate = Perf.gate({ duringScroll: true })
 
     const loop = (time) => {
 
