@@ -1,3 +1,5 @@
+import SmoothScroll from './smooth-scroll.js'
+
 const { gsap, ScrollTrigger } = window
 
 const enabled = Boolean(gsap && ScrollTrigger)
@@ -8,28 +10,9 @@ if(enabled) gsap.registerPlugin(ScrollTrigger)
 /** GSAP carregou e o usuário não pediu pra reduzir movimento */
 const canAnimate = () => enabled && !reduceMotion
 
-const PANEL_GAP = 24
 const DESKTOP = '(min-width: 854px)'
-/** Painel de projeto totalmente coberto pelo seguinte (o CSS esconde, os voxels pausam) */
-const BURIED = 'is-buried'
-
-/**
- * Onde o painel de projeto trava: logo abaixo da navbar já encolhida (ela encolhe ao rolar),
- * com a mesma folga que sobra embaixo.
- */
-const panelTop = () => {
-
-    const navbar = document.querySelector('#navbar')
-
-    if(!navbar) return PANEL_GAP
-
-    const style = getComputedStyle(navbar)
-    const scrolledPadding = parseFloat(style.getPropertyValue('--scrolled-padding')) || 0
-    const content = navbar.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
-
-    return Math.round(content + scrolledPadding * 2 + PANEL_GAP)
-
-}
+/** Projeto fora de cena (o CSS esconde, os voxels pausam) */
+const OFF = 'is-off'
 
 let refreshedHeight = 0
 let refreshTimer = null
@@ -92,115 +75,293 @@ const hero = (header) => {
 
 }
 
+/** Rolagem de cada projeto no palco, em alturas de tela */
+const SCENE_SCREENS = 1.15
+/** O palco começa a animar um pouco antes de travar no topo (fração da tela) */
+const STAGE_LEAD = .55
+
+const vw = (amount) => () => window.innerWidth * amount
+const vh = (amount) => () => window.innerHeight * amount
+
 /**
- * Projetos empilhados: cada painel fixa no topo e o próximo desliza por cima,
- * enquanto o anterior encolhe e escurece. O mockup gira pra posição e o número de fundo corre.
+ * Coreografia de cada arranjo (as posições ficam no CSS, .scene-*):
+ * from: de onde o quadro vem; rest: pose ao chegar; drift: pra onde escorrega enquanto é lido;
+ * leave: como o quadro sai de cena; infoLeave: como o texto sai.
+ */
+const SCENES = {
+    // Entra de lado e a câmera atravessa o quadro na saída
+    right: {
+        from: { x: vw(.6), z: -500, rotateY: -80, rotateX: 12 },
+        rest: { x: 0, z: 0, rotateY: -18, rotateX: 5 },
+        drift: { rotateY: -8, rotateX: 1 },
+        leave: { scale: 1.8, x: vw(-.12) },
+        infoLeave: { x: vw(-.25) },
+    },
+    // Vem rodando do outro lado
+    left: {
+        from: { x: vw(-.6), y: vh(.2), rotateY: 75, rotateZ: -22 },
+        rest: { x: 0, y: 0, rotateY: 18, rotateZ: 0 },
+        drift: { rotateY: 7, rotateZ: 0 },
+        leave: { x: vw(-.6), rotate: -14 },
+        infoLeave: { y: vh(-.25) },
+    },
+    // Nasce deitado no horizonte e levanta
+    horizon: {
+        from: { y: vh(.42), z: -1600, rotateX: 78 },
+        rest: { y: 0, z: 0, rotateX: 10 },
+        drift: { rotateX: 0 },
+        leave: { y: vh(-.7), scale: .85 },
+        infoLeave: { y: vh(.25) },
+    },
+    // Começa colado na câmera e recua
+    zoom: {
+        from: { x: vw(-.22), scale: 2.6, rotateY: 14 },
+        rest: { x: 0, scale: 1, rotateY: -12 },
+        drift: { scale: .97, rotateY: -5 },
+        leave: { x: vw(.6), rotate: 10 },
+        infoLeave: { x: vw(-.25) },
+    },
+    // Cai de cima e, na saída, some no horizonte
+    poster: {
+        from: { y: vh(-.95), rotateX: -45, rotateZ: 14 },
+        rest: { y: 0, rotateX: 4, rotateZ: -2 },
+        drift: { rotateX: 0, rotateZ: 0 },
+        leave: { scale: .15, y: vh(.12) },
+        infoLeave: { y: vh(-.2) },
+    },
+    // Dá meia-volta no próprio eixo vindo do fundo
+    spin: {
+        from: { z: -1400, rotateY: -200, rotateX: 10 },
+        rest: { z: 0, rotateY: 16, rotateX: 3 },
+        drift: { rotateY: 5, rotateX: 0 },
+        leave: { y: vh(.8), rotate: 8 },
+        infoLeave: { x: vw(.25) },
+    },
+    // Última cena, "o próximo é o seu": levanta do chão e fica (não tem saída)
+    next: {
+        from: { y: vh(.5), z: -1200, rotateX: 70 },
+        rest: { y: 0, z: 0, rotateX: 12 },
+        drift: { rotateX: 0 },
+    },
+}
+
+/**
+ * Quebra o texto em <span> pra animar aos poucos; leitor de tela continua lendo a frase inteira.
+ * Devolve os pedaços: palavras, ou letras (agrupadas por palavra, pra não quebrar linha no meio).
+ */
+const split = (element, byLetter = false) => {
+
+    if(!element.dataset.split){
+
+        const text = element.textContent.trim()
+        const spoken = document.createElement('span')
+        const visual = document.createElement('span')
+
+        spoken.className = 'sr-only'
+        spoken.textContent = text
+        visual.setAttribute('aria-hidden', 'true')
+
+        text.split(/\s+/).forEach((word, index) => {
+
+            const piece = document.createElement('span')
+
+            piece.className = 'word'
+
+            if(byLetter) piece.append(...[...word].map(letter => {
+                const span = document.createElement('span')
+                span.className = 'letter'
+                span.textContent = letter
+                return span
+            }))
+            else piece.textContent = word
+
+            if(index) visual.append(' ')
+            visual.append(piece)
+
+        })
+
+        element.replaceChildren(spoken, visual)
+        element.dataset.split = 'true'
+
+    }
+
+    return element.querySelectorAll(byLetter ? '.letter' : '.word')
+
+}
+
+/** Entrada, permanência e saída de um projeto na linha do tempo do palco (1 unidade = 1 projeto) */
+const addScene = (timeline, panel, index, isLast) => {
+
+    const name = Object.keys(SCENES).find(key => panel.classList.contains(`scene-${key}`))
+    const { from, rest, drift, leave, infoLeave } = SCENES[name]
+    const find = (selector) => panel.querySelector(selector)
+
+    const media = find('.panel-media')
+    const frame = find('.frame')
+    const info = find('.panel-info')
+    const start = index ? index - .1 : 0
+    const late = { immediateRender: false }
+
+    // Entra: quadro primeiro, depois os dados, um de cada vez
+    timeline
+        .fromTo(find('.panel-glow'), { opacity: 0, scale: 2 }, { opacity: 1, scale: 4, duration: .3 }, start)
+        .fromTo(find('.panel-number'), { xPercent: 45 }, { xPercent: -30, duration: 1.15 }, start)
+        .fromTo(find('.panel-number'), { opacity: 0 }, { opacity: .45, duration: .15 }, start)
+        .fromTo(frame, { opacity: 0 }, { opacity: 1, duration: .08 }, start)
+        .fromTo(frame, from, { ...rest, duration: .34, ease: 'power2.out' }, start)
+        .fromTo(find('.mini-title'), { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: .08 }, start + .14)
+        .fromTo(split(find('.name'), true),
+            { opacity: 0, y: 70, rotateX: -90 },
+            { opacity: 1, y: 0, rotateX: 0, duration: .1, ease: 'back.out(1.6)', stagger: { amount: .1 } }, start + .16)
+        .fromTo(split(find('.description')), { opacity: 0 }, { opacity: 1, duration: .04, stagger: { amount: .16 } }, start + .27)
+        .fromTo(find('.cta'), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .08, ease: 'power2.out' }, start + .46)
+
+    const techs = panel.querySelectorAll('.tech')
+
+    if(techs.length) timeline.fromTo(techs,
+        { opacity: 0, scale: .4 },
+        { opacity: 1, scale: 1, duration: .06, ease: 'back.out(2)', stagger: { amount: .1 } }, start + .36)
+
+    // Fica: o quadro continua vivo enquanto a pessoa lê
+    timeline.fromTo(frame, Object.fromEntries(Object.keys(drift).map(key => [key, rest[key]])), { ...drift, duration: .5, ...late }, start + .34)
+
+    // Flutuantes: os mais "perto" (--d maior) andam e giram mais com o scroll
+    panel.querySelectorAll('.floater').forEach(floater => {
+
+        const depth = parseFloat(floater.style.getPropertyValue('--d')) || .5
+
+        timeline
+            .fromTo(floater, { y: depth * 260, rotate: 0 }, { y: depth * -260, rotate: depth * 120 * (index % 2 ? -1 : 1), duration: 1.15 }, start)
+            .fromTo(floater, { opacity: 0 }, { opacity: 1, duration: .12 }, start + .05)
+
+        if(!isLast) timeline.fromTo(floater, { opacity: 1 }, { opacity: 0, duration: .1, ...late }, index + .9)
+
+    })
+
+    if(isLast) return
+
+    // Sai: abre espaço pro próximo, que já vem chegando
+    timeline
+        .fromTo(info, { x: 0, y: 0, opacity: 1 }, { ...infoLeave, opacity: 0, duration: .16, ease: 'power2.in', ...late }, index + .82)
+        .fromTo(media, { x: 0, y: 0, scale: 1, rotate: 0 }, { ...leave, duration: .22, ease: 'power2.in', ...late }, index + .83)
+        .fromTo(media, { opacity: 1 }, { opacity: 0, duration: .09, ...late }, index + .96)
+        .fromTo(find('.panel-number'), { opacity: .45 }, { opacity: 0, duration: .1, ...late }, index + .92)
+        .fromTo(find('.panel-glow'), { opacity: 1 }, { opacity: 0, duration: .15, ...late }, index + .9)
+
+}
+
+/**
+ * Projetos num palco só: a tela trava (CSS sticky) e o scroll conduz a cena. Cada projeto entra,
+ * mostra os dados aos poucos e dá lugar ao próximo, cada um com a sua coreografia (SCENES).
+ * No celular viram uma sequência normal, com o quadro e o texto chegando de lados alternados.
  */
 const projects = (container) => {
 
     if(!canAnimate() || !container) return
 
     const panels = [...container.querySelectorAll('.project-panel')]
+    const rail = [...container.querySelectorAll('[data-scene]')]
     const mm = gsap.matchMedia()
 
-    const updatePanelSize = () => {
-        container.style.setProperty('--panel-top', `${panelTop()}px`)
-        container.style.setProperty('--panel-gap', `${PANEL_GAP}px`)
-    }
-
-    const pinned = () => `top ${panelTop()}px`
+    if(panels.length === 0) return
 
     mm.add(DESKTOP, () => {
 
-        updatePanelSize()
-        ScrollTrigger.addEventListener('refreshInit', updatePanelSize)
+        container.classList.add('is-cinema')
 
-        panels.forEach((panel, index) => {
+        const reserveHeight = () => container.style.height = `${window.innerHeight * (panels.length * SCENE_SCREENS + 1 - STAGE_LEAD)}px`
 
-            const card = panel.querySelector('.panel-card')
-            const frame = panel.querySelector('.frame')
-            const info = panel.querySelector('.panel-info')
-            const number = panel.querySelector('.panel-number')
-            const dim = panel.querySelector('.panel-dim')
-            const next = panels[index + 1]
+        reserveHeight()
+        ScrollTrigger.addEventListener('refreshInit', reserveHeight)
 
-            gsap.fromTo(frame,
-                { yPercent: 30, rotateY: -40, rotateX: 18, scale: .78 },
-                { yPercent: 0, rotateY: -12, rotateX: 4, scale: 1, ease: 'none',
-                  scrollTrigger: { trigger: panel, start: 'top bottom', end: pinned, scrub: true } },
-            )
+        let current = -1
 
-            gsap.fromTo(info,
-                { x: -80, opacity: 0 },
-                { x: 0, opacity: 1, ease: 'power2.out',
-                  scrollTrigger: { trigger: panel, start: 'top 70%', end: 'top 20%', scrub: true } },
-            )
+        // Só quem está em cena é desenhado: no máximo dois projetos, na troca
+        const update = () => {
 
-            gsap.fromTo(number,
-                { xPercent: 25 },
-                { xPercent: -25, ease: 'none',
-                  scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: true } },
-            )
+            const time = timeline.time()
+            const next = Math.min(panels.length - 1, Math.floor(time + .05))
 
-            // Flutuantes: os mais "perto" (--d maior) andam e giram mais com o scroll
-            panel.querySelectorAll('.floater').forEach(floater => {
-
-                const depth = parseFloat(floater.style.getPropertyValue('--d')) || .5
-
-                gsap.fromTo(floater,
-                    { y: depth * 160, rotate: 0 },
-                    { y: -depth * 160, rotate: depth * 120 * (index % 2 ? -1 : 1), ease: 'none',
-                      scrollTrigger: { trigger: panel, start: 'top bottom', end: () => `+=${window.innerHeight * 2.2}`, scrub: true } },
-                )
-
+            panels.forEach((panel, index) => {
+                panel.classList.toggle(OFF, time < index - .1 || (time > index + 1.06 && index < panels.length - 1))
             })
 
-            if(!next) return
+            if(next === current) return
 
-            ScrollTrigger.create({
-                trigger: panel,
-                start: pinned,
-                endTrigger: panels[panels.length - 1],
-                end: pinned,
-                pin: true,
-                pinSpacing: false,
-            })
+            current = next
+            rail.forEach((button, index) => button.toggleAttribute('aria-current', index === current))
+            // Deixa a print do próximo decodificada, pra não engasgar na entrada
+            panels[current + 1]?.querySelector('.image')?.decode?.().catch(() => {})
 
-            gsap.timeline({
-                defaults: { ease: 'none' },
-                scrollTrigger: { trigger: next, start: 'top bottom', end: pinned, scrub: true },
-            })
-                .to(card, { scale: .9 }, 0)
-                .to(dim, { opacity: .7 }, 0)
+        }
 
-            // O próximo cobriu este por inteiro: para de desenhar, senão a pilha pesa cada vez mais
-            ScrollTrigger.create({
-                trigger: next,
-                start: pinned,
-                onEnter: () => panel.classList.add(BURIED),
-                onLeaveBack: () => panel.classList.remove(BURIED),
-            })
-
+        const timeline = gsap.timeline({
+            defaults: { ease: 'none' },
+            onUpdate: () => update(),
+            scrollTrigger: {
+                trigger: container,
+                start: `top ${STAGE_LEAD * 100}%`,
+                end: 'bottom bottom',
+                scrub: .4,
+                invalidateOnRefresh: true,
+                onRefresh: () => update(),
+            },
         })
 
+        panels.forEach((panel, index) => addScene(timeline, panel, index, index === panels.length - 1))
+        timeline.set({}, {}, panels.length)
+        update()
+
+        // Trilho e links "#projeto-..." param no meio da cena, com todos os dados já na tela
+        panels.forEach((panel, index) => SmoothScroll.setPosition(panel, () => {
+            const { start, end } = timeline.scrollTrigger
+            return start + (end - start) * (index + .62) / panels.length
+        }))
+
+        const jump = (event) => {
+
+            const button = event.target.closest('[data-scene]')
+
+            if(!button) return
+
+            SmoothScroll.to(panels[button.dataset.scene])
+
+        }
+
+        container.addEventListener('click', jump)
+
         return () => {
-            ScrollTrigger.removeEventListener('refreshInit', updatePanelSize)
-            panels.forEach(panel => panel.classList.remove(BURIED))
+            ScrollTrigger.removeEventListener('refreshInit', reserveHeight)
+            container.removeEventListener('click', jump)
+            container.classList.remove('is-cinema')
+            container.style.height = ''
+            panels.forEach(panel => {
+                panel.classList.remove(OFF)
+                SmoothScroll.setPosition(panel, null)
+            })
         }
 
     })
 
     mm.add('(max-width: 853px)', () => {
 
-        panels.forEach(panel => {
+        panels.forEach((panel, index) => {
 
-            gsap.from(panel.querySelectorAll('.panel-info, .frame'), {
-                y: 60,
+            const side = index % 2 ? -1 : 1
+
+            gsap.fromTo(panel.querySelector('.frame'),
+                { x: side * 90, rotateY: side * -45, rotateX: 12, scale: .85, opacity: 0 },
+                { x: 0, rotateY: 0, rotateX: 0, scale: 1, opacity: 1, ease: 'power1.out',
+                  scrollTrigger: { trigger: panel, start: 'top 95%', end: 'top 45%', scrub: true } },
+            )
+
+            gsap.from(panel.querySelector('.panel-info').children, {
+                x: side * -40,
                 opacity: 0,
-                duration: .9,
+                duration: .6,
                 ease: 'power3.out',
-                stagger: .15,
-                scrollTrigger: { trigger: panel, start: 'top 80%', once: true },
+                stagger: .1,
+                scrollTrigger: { trigger: panel.querySelector('.panel-info'), start: 'top 85%', once: true },
             })
 
         })
@@ -219,7 +380,7 @@ const projects = (container) => {
 
 /**
  * Parallax de mouse dos flutuantes: desloca cada um proporcional à profundidade (--d).
- * O transform vai direto no elemento, e só nos painéis à vista: uma variável CSS no container
+ * O transform vai direto no elemento, e só nos projetos em cena: uma variável CSS no container
  * é herdada, e o navegador recalculava o estilo de todos os projetos a cada movimento.
  */
 const floatersFollowMouse = (container) => {
@@ -257,7 +418,7 @@ const floatersFollowMouse = (container) => {
 
             visible.forEach(panel => {
 
-                if(panel.classList.contains(BURIED)) return
+                if(panel.classList.contains(OFF)) return
 
                 floaters.get(panel).forEach(({ element, reach }) => {
                     element.style.transform = `translate3d(${(pointer.x * reach).toFixed(1)}px, ${(pointer.y * reach).toFixed(1)}px, 0)`
@@ -270,28 +431,185 @@ const floatersFollowMouse = (container) => {
 
 }
 
-/** Linha neon do processo enche com o scroll e acende cada etapa quando chega nela */
-const process = (section) => {
+/**
+ * Árvore dos serviços: o tronco cresce com o scroll e cada galho brota quando ele chega lá
+ * (o desenho dos galhos e folhas é transição em CSS, ligada pela classe "lit").
+ */
+const services = (tree) => {
 
-    if(!canAnimate() || !section) return
+    if(!canAnimate() || !tree) return
 
-    const list = section.querySelector('[data-process]')
+    tree.classList.add('is-growing')
 
-    section.classList.add('is-animated')
-
-    gsap.fromTo(list, { '--progress': 0 }, {
-        '--progress': 1,
+    gsap.fromTo(tree.querySelector('.tree-lines'), { '--grow': 0 }, {
+        '--grow': 1,
         ease: 'none',
-        scrollTrigger: { trigger: list, start: 'top 75%', end: 'bottom 50%', scrub: true },
+        scrollTrigger: { trigger: tree, start: 'top 65%', end: 'bottom 72%', scrub: .3 },
     })
 
-    list.querySelectorAll('[data-step]').forEach(step => {
+    const light = (element, branch) => ScrollTrigger.create({
+        trigger: element,
+        start: 'top 68%',
+        onEnter: () => [element, branch()].forEach(target => target?.classList.add('lit')),
+        onLeaveBack: () => [element, branch()].forEach(target => target?.classList.remove('lit')),
+    })
 
-        ScrollTrigger.create({
-            trigger: step,
-            start: 'top 70%',
-            onEnter: () => step.classList.add('lit'),
-            onLeaveBack: () => step.classList.remove('lit'),
+    tree.querySelectorAll('.service').forEach(service => {
+        light(service, () => tree.querySelector(`[data-branch="${service.dataset.service}"]`))
+    })
+
+    light(tree.querySelector('.tree-top'), () => null)
+
+}
+
+/**
+ * Duração de cada etapa do processo na linha do tempo, com folga pra ler a cena depois de
+ * montada. Uma unidade = STEP_SCREENS alturas de tela de rolagem.
+ */
+const STEP_SPANS = [1.6, 2.2, 1.3, 1.5]
+const STEP_SCREENS = .9
+
+/**
+ * Processo: o navegador vazio vira um site no ar conforme as etapas passam (STEP_SPANS). No desktop o palco trava na tela; no celular o navegador fica preso no
+ * topo e as etapas passam embaixo. Sem animação, o CSS já mostra o site pronto.
+ */
+const process = (section) => {
+
+    const stage = section?.querySelector('[data-process-stage]')
+    const list = section?.querySelector('[data-process]')
+    const screen = section?.querySelector('.process-screen')
+
+    if(!canAnimate() || !screen) return
+
+    const steps = [...list.querySelectorAll('[data-step]')]
+    const starts = steps.map((_, index) => STEP_SPANS.slice(0, index).reduce((total, span) => total + span, 0))
+    const total = STEP_SPANS.reduce((sum, span) => sum + span, 0)
+    const [, plan, development, delivery] = starts
+    const all = (selector) => screen.parentElement.querySelectorAll(selector)
+    const late = { immediateRender: false }
+
+    const build = (scrollTrigger) => {
+
+        section.classList.add('is-animated')
+
+        const update = () => {
+
+            const current = Math.max(0, starts.findLastIndex(start => timeline.time() + .02 >= start))
+
+            steps.forEach((step, index) => {
+                step.classList.toggle('lit', index <= current)
+                step.classList.toggle('is-current', index === current)
+                step.classList.toggle('is-past', index < current)
+            })
+
+        }
+
+        const timeline = gsap.timeline({
+            defaults: { ease: 'none' },
+            onUpdate: () => update(),
+            scrollTrigger: { scrub: .4, invalidateOnRefresh: true, ...scrollTrigger },
+        })
+
+        timeline
+            .fromTo(screen, { rotateY: -24, rotateX: 10 }, { rotateY: 0, rotateX: 0, duration: delivery }, 0)
+
+            // 1. Conversa: a ideia chega
+            .fromTo(all('.bubble'), { opacity: 0, y: 40, scale: .7 }, { opacity: 1, y: 0, scale: 1, duration: .12, ease: 'back.out(1.6)', stagger: .2 }, .02)
+            .fromTo(all('.bubble'), { opacity: 1, y: 0, scale: 1 }, { opacity: 0, y: -60, scale: .5, duration: .14, ease: 'power2.in', stagger: .03, ...late }, plan - .15)
+
+            // 2. Planejamento: o plano é montado no quadro...
+            .fromTo(all('.board .card'), { opacity: 0, y: 50, scale: .85 }, { opacity: 1, y: 0, scale: 1, duration: .1, ease: 'back.out(1.5)', stagger: .07 }, plan + 0)
+            .fromTo(all('.scope path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .06, stagger: .08 }, plan + 0.22)
+            .fromTo(all('.scope span'), { opacity: .4 }, { opacity: 1, duration: .06, stagger: .08 }, plan + 0.22)
+            .fromTo(all('.map .node'), { opacity: 0 }, { opacity: 1, duration: .06, stagger: .08 }, plan + 0.29)
+            .fromTo(all('.map .link'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: .1, stagger: .06 }, plan + 0.38)
+            .fromTo(all('.tools span'), { opacity: 0, scale: .3 }, { opacity: 1, scale: 1, duration: .07, ease: 'back.out(2.5)', stagger: .05 }, plan + 0.48)
+            .fromTo(all('.gantt span'), { scaleX: 0 }, { scaleX: 1, duration: .1, ease: 'power2.out', stagger: .08 }, plan + 0.54)
+            .fromTo(all('.flag'), { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: .06, ease: 'back.out(3)' }, plan + 0.96)
+            // ...e vira o rascunho da página
+            .fromTo(all('.board .card'), { opacity: 1, y: 0, scale: 1 }, { opacity: 0, y: -30, scale: .8, duration: .08, ease: 'power2.in', stagger: .015, ...late }, development - .36)
+            .fromTo(all('.wire'), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .08, ease: 'power2.out', stagger: { amount: .12 } }, development - .28)
+
+            // 3. Desenvolvimento: o código corre e as partes ganham cor
+            .fromTo(all('.code'), { yPercent: 125 }, { yPercent: 0, duration: .14, ease: 'power2.out' }, development + 0)
+            .fromTo(all('.code p'), { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: .05, stagger: { amount: .56 } }, development + 0.13)
+            .fromTo(all('.wire em'), { opacity: 1 }, { opacity: 0, duration: .06, stagger: { amount: .56 }, ...late }, development + 0.18)
+            .fromTo(all('.fill'), { scaleX: 0 }, { scaleX: 1, duration: .14, ease: 'power2.out', stagger: { amount: .56 } }, development + 0.18)
+            .fromTo(all('.code'), { yPercent: 0 }, { yPercent: 125, duration: .1, ease: 'power2.in', ...late }, delivery - .1)
+
+            // 4. Entrega: a loja abre, alguém compra e o pedido chega
+            .fromTo(all('.wire'), { opacity: 1 }, { opacity: 0, duration: .1, ...late }, delivery)
+            .fromTo(all('.ghost'), { opacity: 1 }, { opacity: 0, duration: .1, ...late }, delivery + 0.02)
+            .fromTo(all('.real'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .1, ease: 'power2.out', stagger: { amount: .16 } }, delivery + 0.02)
+            .fromTo(all('.mini-sun'), { yPercent: 90 }, { yPercent: 0, duration: .3, ease: 'power2.out' }, delivery + 0.04)
+            .fromTo(all('.hero-product'), { yPercent: -70, rotate: -18, opacity: 0 }, { yPercent: 0, rotate: 0, opacity: 1, duration: .2, ease: 'back.out(1.6)' }, delivery + 0.14)
+            .fromTo(all('.draft'), { opacity: 1 }, { opacity: 0, duration: .06 }, delivery + 0.08)
+            .fromTo(all('.live'), { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .1, ease: 'back.out(2.5)' }, delivery + 0.1)
+            .fromTo(all('.pointer'), { opacity: 0, x: 200, y: 120 }, { opacity: 1, x: 0, y: 0, duration: .2, ease: 'power2.out' }, delivery + 0.32)
+            .fromTo(all('.b-button'), { scale: 1 }, { scale: .9, duration: .03, repeat: 1, yoyo: true, ...late }, delivery + 0.54)
+            .fromTo(all('.badge'), { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .07, ease: 'back.out(3)' }, delivery + 0.6)
+            .fromTo(all('.toast'), { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: .1, ease: 'back.out(1.6)' }, delivery + 0.66)
+            .set({}, {}, total)
+
+        // O traço de cada etapa chega na próxima bolinha bem na hora em que ela acende
+        steps.forEach((step, index) => timeline.fromTo(step, { '--fill': 0 }, { '--fill': 1, duration: STEP_SPANS[index] }, starts[index]))
+
+        update()
+
+        return () => {
+            section.classList.remove('is-animated')
+            steps.forEach(step => step.classList.remove('lit', 'is-current', 'is-past'))
+        }
+
+    }
+
+    // No celular a altura de cada etapa segue a duração dela
+    steps.forEach((step, index) => step.style.setProperty('--span', STEP_SPANS[index]))
+
+    const mm = gsap.matchMedia()
+
+    mm.add(DESKTOP, () => {
+
+        const wrapper = stage.parentElement
+        const reserveHeight = () => wrapper.style.height = `${window.innerHeight * (total * STEP_SCREENS + 1)}px`
+
+        reserveHeight()
+        ScrollTrigger.addEventListener('refreshInit', reserveHeight)
+
+        const clear = build({ trigger: wrapper, start: 'top 45%', end: 'bottom bottom' })
+
+        return () => {
+            ScrollTrigger.removeEventListener('refreshInit', reserveHeight)
+            wrapper.style.height = ''
+            clear()
+        }
+
+    })
+
+    // Cada etapa começa quando chega embaixo do navegador (mesma posição do sticky no CSS)
+    mm.add('(max-width: 853px)', () => build({
+        trigger: list,
+        start: () => `top ${parseFloat(getComputedStyle(steps[0]).top) || window.innerHeight * .6}px`,
+        end: () => `+=${steps.reduce((height, step) => height + step.offsetHeight, 0)}`,
+    }))
+
+}
+
+/** Ganchos entre seções: a frase acende palavra por palavra com o scroll */
+const hooks = (elements) => {
+
+    if(!canAnimate()) return
+
+    elements.forEach(element => {
+
+        const words = [...element.querySelectorAll('.hook-line')].flatMap(line => [...split(line)])
+
+        gsap.fromTo(words, { opacity: .1, y: 24 }, {
+            opacity: 1,
+            y: 0,
+            ease: 'none',
+            stagger: .5,
+            scrollTrigger: { trigger: element, start: 'top 70%', end: 'center 45%', scrub: .4 },
         })
 
     })
@@ -383,5 +701,7 @@ export default {
     reveal,
     hero,
     projects,
+    services,
     process,
+    hooks,
 }

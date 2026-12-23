@@ -12,13 +12,13 @@
         "logo": "./assets/img/companies/infinitymultimarket.png",
         "kind": "Marketplace",
         "relation": "own",
-        "url": "#projetos"
+        "url": "#projeto-infinity-multi-market"
     },
     {
         "name": "Era Animes Online",
         "logo": "./assets/img/companies/eraanimesonline.png",
         "kind": "Streaming",
         "relation": "own",
-        "url": "#projetos"
+        "url": "#projeto-era-animes-online"
     }
 ]

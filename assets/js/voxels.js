@@ -32,8 +32,8 @@ const cssSize = (canvas) => {
 
 }
 
-/** Canvas num projeto coberto pelo seguinte: está "na tela", mas ninguém vê */
-const isBuried = (canvas) => Boolean(canvas.closest('.is-buried'))
+/** Canvas num projeto fora de cena: está "na tela", mas ninguém vê */
+const isHidden = (canvas) => Boolean(canvas.closest('.is-off'))
 
 const SHAPE_ORDER = ['tetra', 'octa', 'cube', 'icosa']
 
@@ -326,7 +326,7 @@ const mountLogo = (canvas) => {
 
     const tick = (now) => {
 
-        if(isBuried(canvas) || !gate(now)){
+        if(isHidden(canvas) || !gate(now)){
             frame = requestAnimationFrame(tick)
             return
         }
@@ -507,7 +507,7 @@ const mountSixSeven = (canvas) => {
 
     const tick = (now) => {
 
-        if(isBuried(canvas) || !gate(now)){
+        if(isHidden(canvas) || !gate(now)){
             frame = requestAnimationFrame(tick)
             return
         }
@@ -626,7 +626,7 @@ const mountBall = (canvas) => {
 
     const tick = (now) => {
 
-        if(isBuried(canvas) || !gate(now)){
+        if(isHidden(canvas) || !gate(now)){
             frame = requestAnimationFrame(tick)
             return
         }
@@ -904,7 +904,7 @@ const mountVoxel = (canvas) => {
 
     const tick = (now) => {
 
-        if(isBuried(canvas) || !gate(now)){
+        if(isHidden(canvas) || !gate(now)){
             frame = requestAnimationFrame(tick)
             return
         }

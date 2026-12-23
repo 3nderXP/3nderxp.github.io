@@ -1,24 +1,21 @@
-<article class="project-panel">
-    <div class="panel-card" style="--accent: {{accent}};">
-        <div class="panel-bg" aria-hidden="true">
-            <span class="panel-number">{{number}}</span>
-            <div class="panel-floor"></div>
-            <div class="floaters back">{{floatersBack}}</div>
+<article id="{{id}}" class="project-panel scene-{{scene}}" style="--accent: {{accent}};">
+    <div class="panel-bg" aria-hidden="true">
+        <span class="panel-glow"></span>
+        <span class="panel-number">{{number}}</span>
+        <div class="floaters back">{{floatersBack}}</div>
+    </div>
+    <div class="panel-media">
+        <div class="frame">
+            <div class="bar"><span></span><span></span><span></span><em>{{host}}</em><i class="equalizer" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></div>
+            {{media}}
         </div>
-        <div class="panel-media">
-            <div class="frame">
-                <div class="bar"><span></span><span></span><span></span><em>{{host}}</em><i class="equalizer" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></div>
-                {{media}}
-            </div>
-        </div>
-        <div class="floaters front" aria-hidden="true">{{floatersFront}}</div>
-        <div class="panel-info glass">
-            <span class="mini-title">{{number}} / {{total}} <span class="neon">//</span> {{category}}</span>
-            <h2 class="name">{{name}}</h2>
-            <p class="description">{{description}}</p>
-            <div class="techs">{{techs}}</div>
-            {{action}}
-        </div>
-        <div class="panel-dim"></div>
+    </div>
+    <div class="floaters front" aria-hidden="true">{{floatersFront}}</div>
+    <div class="panel-info">
+        <span class="mini-title">{{number}} / {{total}} <span class="neon">//</span> {{category}}</span>
+        <h2 class="name">{{name}}</h2>
+        <p class="description">{{description}}</p>
+        <div class="techs">{{techs}}</div>
+        <div class="cta">{{action}}</div>
     </div>
 </article>

@@ -3,7 +3,7 @@ import View from './view.js'
 import Perf from './perf.js'
 
 /** Classe que liga o easter egg do elefante (assets/js/elephpant.js) em qualquer label de PHP */
-const phpClass = (name) => String(name || '').toLowerCase() === 'php' ? ' is-php' : ''
+const phpClass = (name) => /^php/i.test(name || '') ? ' is-php' : ''
 
 const escapeHTML = (value) => String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -12,6 +12,10 @@ const escapeHTML = (value) => String(value ?? '')
     .replaceAll('"', '&quot;')
 
 const pad = (number) => String(number).padStart(2, '0')
+
+/** Endereço do projeto na página: "Era Animes Online" vira "projeto-era-animes-online" */
+const projectId = (name) => 'projeto-' + name.normalize('NFD').replace(/\p{M}/gu, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 const LANGUAGE_COLORS = {
     PHP: '#777BB4',
@@ -76,6 +80,12 @@ const FLOATER_LAYOUTS = [
         { shape: 'sparkle', x: 96, y: 50, size: 30, depth: 1, front: true },
     ],
 ]
+
+/**
+ * Arranjos dos projetos no palco: cada um tem posições próprias no CSS (.scene-*) e entrada e
+ * saída próprias em animations.js (SCENES). Os projetos vão alternando entre eles.
+ */
+const SCENES = ['right', 'left', 'horizon', 'zoom', 'poster', 'spin']
 
 const renderFloaters = (index) => {
 
@@ -144,8 +154,10 @@ const renderProjects = async (container, projects, techs) => {
         const floaters = renderFloaters(index)
 
         return View.render('components/projects/project', {
+            id: projectId(project.name),
             floatersBack: floaters.back,
             floatersFront: floaters.front,
+            scene: SCENES[index % SCENES.length],
             accent: project.accent || 'var(--cor-destaque)',
             number: pad(index + 1),
             total: pad(projects.length),
@@ -160,7 +172,21 @@ const renderProjects = async (container, projects, techs) => {
 
     }))
 
-    container.innerHTML = views.join('')
+    // Gancho pra próxima seção: a última cena é o projeto de quem está vendo o site
+    const nextFloaters = renderFloaters(projects.length)
+
+    views.push(await View.render('components/projects/next', { floatersBack: nextFloaters.back, floatersFront: nextFloaters.front }))
+
+    // Trilho lateral: um traço por cena, clique pula direto pra ela
+    const rail = [...projects.map(project => project.name), 'Seu projeto']
+        .map((name, index) => `<button type="button" data-scene="${index}" aria-label="Ir pro projeto ${escapeHTML(name)}"><span>${escapeHTML(name)}</span></button>`).join('')
+
+    container.innerHTML = `
+        <div class="projects-stage">
+            <div class="synth-bg stage-bg" aria-hidden="true"><div class="stars"></div><div class="floor"></div></div>
+            ${views.join('')}
+            <nav class="stage-rail" aria-label="Projetos">${rail}</nav>
+        </div>`
     container.classList.add('loaded')
 
     const canHover = window.matchMedia('(pointer: fine)').matches
@@ -178,7 +204,7 @@ const renderProjects = async (container, projects, techs) => {
         // o mouse pra ver a página rolar. Celular e modo leve ficam só na miniatura.
         if(!canHover) return
 
-        const panel = image.closest('.project-panel')
+        const media = image.closest('.panel-media')
         let intent = null
 
         const loadFull = async () => {
@@ -200,9 +226,9 @@ const renderProjects = async (container, projects, techs) => {
 
         }
 
-        // Espera o mouse parar no painel: rolando a página ele passa por cima de todos
-        panel?.addEventListener('mouseenter', () => intent = setTimeout(loadFull, 250))
-        panel?.addEventListener('mouseleave', () => clearTimeout(intent))
+        // Espera o mouse parar na print: rolando a página ele passa por cima de todas
+        media?.addEventListener('mouseenter', () => intent = setTimeout(loadFull, 250))
+        media?.addEventListener('mouseleave', () => clearTimeout(intent))
 
     })
 
@@ -213,18 +239,39 @@ const coverOf = (project) => project.snapshotThumb || project.image || ''
 
 const renderServices = async (container, services, techs) => {
 
-    const views = await Promise.all(services.map((service, index) => View.render('components/services/service', {
-        number: pad(index + 1),
-        title: escapeHTML(service.title),
-        description: escapeHTML(service.description),
-        icon: service.icon,
-        techs: service.stacks.map(key => {
-            const tech = resolveTech(techs, key)
-            return `<i class="${tech.icon}${phpClass(tech.key)}" style="--tech-color: ${tech.color};" title="${escapeHTML(tech.name)}"></i>`
-        }).join(''),
-    })))
+    const views = await Promise.all(services.map(async (service, index) => {
 
-    container.innerHTML = views.join('')
+        const techViews = await Promise.all(service.stacks.map(key => {
+
+            const tech = resolveTech(techs, key)
+
+            return View.render('components/projects/project/tech', {
+                key: escapeHTML(tech.key),
+                egg: phpClass(tech.key),
+                name: escapeHTML(tech.name),
+                icon: tech.icon,
+                color: tech.color,
+            })
+
+        }))
+
+        return View.render('components/services/service', {
+            index,
+            number: pad(index + 1),
+            title: escapeHTML(service.title),
+            description: escapeHTML(service.description),
+            icon: service.icon,
+            techs: techViews.join(''),
+        })
+
+    }))
+
+    // As linhas da árvore são desenhadas por cima da posição de cada nó (services-tree.js)
+    container.innerHTML = `
+        <svg class="tree-lines" aria-hidden="true"></svg>
+        <div class="tree-end tree-root">Sua ideia</div>
+        ${views.join('')}
+        <a class="tree-end tree-top" href="#contato">No ar <span>Bora começar?</span></a>`
 
 }
 
@@ -236,7 +283,8 @@ const COMPANY_RELATIONS = {
 }
 
 /**
- * Empresas (assets/json/companies.json). Campos: name, logo, kind, url,
+ * Empresas (assets/json/companies.json). Campos: name, logo, kind,
+ * url (site ou "#projeto-nome-do-projeto", que leva pra cena dele em Projetos),
  * relation (own | client | partner, opcional) e wordmark (true quando o logo é só ícone:
  * escreve o nome do lado).
  */
@@ -265,7 +313,8 @@ const renderCompanies = async (container, companies) => {
 
 }
 
-const renderProcess = async (container, steps) => {
+/** Etapas do processo e o navegador que vai virando um site conforme elas passam */
+const renderProcess = async (container, view, steps) => {
 
     const views = await Promise.all(steps.map((step, index) => View.render('components/process/step', {
         number: pad(index + 1),
@@ -274,6 +323,7 @@ const renderProcess = async (container, steps) => {
     })))
 
     container.insertAdjacentHTML('beforeend', views.join(''))
+    view.innerHTML = await View.render('components/process/screen')
 
 }
 
@@ -335,6 +385,9 @@ const renderReviews = async (container, reviews) => {
             ? `<a href="${escapeHTML(review.url)}" target="_blank">${escapeHTML(review.service)} <span aria-hidden="true">↗</span></a>`
             : escapeHTML(review.service),
     })))
+
+    // Gancho pro contato, no fim da galeria
+    views.push(await View.render('components/reviews/next'))
 
     container.innerHTML = views.join('')
 

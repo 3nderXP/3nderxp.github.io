@@ -4,7 +4,8 @@
     "type": "module",
     "description": "Ferramentas do portfólio (o site em si é estático e não precisa de build)",
     "scripts": {
-        "snapshots": "node scripts/snapshots.mjs"
+        "snapshots": "node scripts/snapshots.mjs",
+        "ambient": "node scripts/ambient.mjs"
     },
     "devDependencies": {
         "playwright": "1.66.1"

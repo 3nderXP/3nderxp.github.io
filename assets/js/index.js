@@ -16,10 +16,11 @@ import Elephpant from './elephpant.js'
 import SmoothScroll from './smooth-scroll.js'
 import Perf from './perf.js'
 import Floor from './floor.js'
+import Ambient from './ambient.js'
+import ServicesTree from './services-tree.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
-let skillsApi = null
 const reviewsStage = document.querySelector('[data-reviews-stage]')
 
 const projectsContainer = document.querySelector('[data-projects]')
@@ -56,6 +57,7 @@ Voxels.mount(document.querySelectorAll('canvas.voxel'))
 SixSeven.mount()
 Resenha.mount()
 Elephpant.mount()
+Ambient.mount(document.querySelector('[data-ambient]'))
 Perf.watch()
 
 document.querySelectorAll('[data-current-year]').forEach(element => {
@@ -70,7 +72,7 @@ window.addEventListener('load', async () => {
 
             const [categories, projects] = await Promise.all([skillsPromise, projectsPromise.catch(() => [])])
 
-            skillsApi = await Skills.setupSkills(skillsSection, categories, projects)
+            await Skills.setupSkills(skillsSection, categories, projects)
 
             if(statsContainer) Skills.renderStats(statsContainer, categories, projects)
 
@@ -85,8 +87,10 @@ window.addEventListener('load', async () => {
     await Promise.all([renderCompanies(), renderServices(), renderProjects(), renderProcess(), renderReviews()])
 
     Animations.hero(document.querySelector('#header'))
+    Animations.services(servicesContainer)
     Animations.projects(projectsContainer)
     Animations.process(processSection)
+    Animations.hooks(document.querySelectorAll('[data-hook]'))
     Animations.reviews(reviewsStage)
     ReviewsNav.mount(reviewsStage)
     Animations.reveal(document.querySelectorAll('[data-reveal]'))
@@ -193,17 +197,7 @@ async function renderProjects() {
 
         Previews.mount(projectsContainer)
         Voxels.mount(projectsContainer.querySelectorAll('canvas.voxel'))
-
-        // Clique numa tech do projeto leva pro overview dessa stack
-        projectsContainer.addEventListener('click', (event) => {
-
-            const tech = event.target.closest('.tech[data-tech]')
-
-            if(!tech || !skillsApi?.showTech(tech.dataset.tech)) return
-
-            SmoothScroll.to(skillsSection)
-
-        })
+        Floor.mount(projectsContainer.querySelectorAll('.synth-bg .floor'))
 
     } catch (error) {
         console.error('Error loading projects:', error)
@@ -222,6 +216,8 @@ async function renderServices() {
         const [services, techs] = await Promise.all([fetchJSON('services'), techsPromise])
 
         await Sections.renderServices(servicesContainer, services, techs)
+
+        ServicesTree.mount(servicesContainer)
 
     } catch (error) {
         console.error('Error loading services:', error)
@@ -249,7 +245,11 @@ async function renderProcess() {
 
     try {
 
-        await Sections.renderProcess(processSection.querySelector('[data-process]'), await fetchJSON('process'))
+        await Sections.renderProcess(
+            processSection.querySelector('[data-process]'),
+            processSection.querySelector('[data-process-view]'),
+            await fetchJSON('process'),
+        )
 
     } catch (error) {
         console.error('Error loading process:', error)
@@ -331,7 +331,7 @@ async function renderReviews() {
 
         await Sections.renderReviews(track, reviews)
 
-        reviewsStage.querySelector('[data-reviews-total]').textContent = String(reviews.length).padStart(2, '0')
+        reviewsStage.querySelector('[data-reviews-total]').textContent = String(track.children.length).padStart(2, '0')
 
     } catch (error) {
         console.error('Error loading customers reviews:', error)

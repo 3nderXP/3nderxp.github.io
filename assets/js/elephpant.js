@@ -1,9 +1,11 @@
 /**
- * Easter egg do PHP: clicar em qualquer elemento com a classe "is-php" (stack dos projetos,
- * letreiro das stacks, ícone dos serviços, linguagem dos repos; é só pôr a classe em outro
- * lugar pra ligar lá também) solta um elefante azul em pixel
+ * Easter egg do PHP: clicar em qualquer coisa de PHP (texto, ícone, stack, linguagem de repo...)
+ * solta um elefante azul em pixel
  * art com "PHP" no corpo, voando de foguete (fogo + fumaça): entra por uma borda da tela, atravessa até
  * outra e sai, puxando uma faixa com uma frase aleatória. Vários podem voar ao mesmo tempo.
+ *
+ * Quem dispara é a classe "is-php". Texto e ícone de PHP ganham ela sozinhos (tag); em imagem,
+ * é só pôr a classe na mão.
  */
 
 const SCALE = 5
@@ -346,7 +348,73 @@ const tick = (now) => {
 
 }
 
+// Qualquer palavra que comece com PHP: PHP, PHPStorm, phpMyAdmin...
+const PHP_WORD = /\bphp\w*/gi
+const SKIP = 'script, style, svg, textarea, input, .is-php'
+
+/** Liga o easter egg num texto: marca o elemento, se ele só diz PHP, ou só a palavra no meio da frase */
+const tagText = (node) => {
+
+    const parent = node.parentElement
+    const text = node.data
+
+    if(!parent || parent.closest(SKIP) || text.search(PHP_WORD) < 0) return
+
+    if(parent.childNodes.length === 1 && /^\s*php\w*\s*$/i.test(text)){
+        parent.classList.add('is-php')
+        return
+    }
+
+    // Um <span> só em volta de tudo: dentro de um flex, texto picado viraria vários itens separados
+    const wrapper = document.createElement('span')
+    let last = 0
+
+    wrapper.className = 'php-text'
+
+    for(const match of text.matchAll(PHP_WORD)){
+
+        const word = document.createElement('span')
+
+        word.className = 'is-php'
+        word.textContent = match[0]
+        wrapper.append(text.slice(last, match.index), word)
+        last = match.index + match[0].length
+
+    }
+
+    wrapper.append(text.slice(last))
+    node.replaceWith(wrapper)
+
+}
+
+/** Marca textos e ícones de PHP dentro de um pedaço da página */
+const tag = (root) => {
+
+    if(root.nodeType === Node.TEXT_NODE) return tagText(root)
+    if(root.nodeType !== Node.ELEMENT_NODE || root.closest(SKIP)) return
+
+    const icons = [...root.querySelectorAll('i[class*="-php"]')]
+
+    if(root.matches('i[class*="-php"]')) icons.push(root)
+    icons.forEach(icon => icon.closest('.is-php') || icon.classList.add('is-php'))
+
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+    const texts = []
+
+    while(walker.nextNode()) texts.push(walker.currentNode)
+
+    texts.forEach(tagText)
+
+}
+
 const mount = () => {
+
+    tag(document.body)
+
+    // Quase tudo é renderizado depois (projetos, stacks, repos...): marca conforme aparece
+    new MutationObserver(records => records.forEach(({ addedNodes }) => {
+        addedNodes.forEach(node => node.isConnected && tag(node))
+    })).observe(document.body, { childList: true, subtree: true })
 
     document.addEventListener('click', (event) => {
 
@@ -354,8 +422,8 @@ const mount = () => {
 
         if(!label) return
 
-        // Na linguagem do repo o card inteiro é link: aqui o clique é só do elefante
-        if(label.classList.contains('language')) event.preventDefault()
+        // PHP dentro de um link (card de repo, por exemplo): aqui o clique é só do elefante
+        if(label.closest('a[href]')) event.preventDefault()
 
         launch()
 

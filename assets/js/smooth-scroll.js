@@ -9,6 +9,11 @@
 
 let lenis = null
 
+/** Elementos presos na tela (cenas dos projetos): a posição deles vem de uma função, não do layout */
+const positions = new WeakMap()
+
+const setPosition = (element, position) => position ? positions.set(element, position) : positions.delete(element)
+
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Distância extra do topo ao rolar até um elemento (scroll-margin-top dele, por causa do menu fixo) */
@@ -20,6 +25,8 @@ const marginOf = (element) => parseFloat(getComputedStyle(element).scrollMarginT
  * @param {{ immediate?: boolean, offset?: number }} [options]
  */
 const to = (target, { immediate = false, offset } = {}) => {
+
+    if(positions.has(target)) return to(positions.get(target)(), { immediate, offset })
 
     // Sempre em pixels: assim o desconto do menu fixo é aplicado uma vez só
     const extra = offset ?? (target instanceof Element ? -marginOf(target) : 0)
@@ -80,5 +87,6 @@ const mount = () => {
 export default {
     mount,
     to,
+    setPosition,
     get lenis(){ return lenis },
 }
