@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Print de página inteira de cada projeto que tem "site" no assets/json/projects.json.
+ * Print longo (do topo até MAX_HEIGHT) de cada projeto que tem "site" no assets/json/projects.json.
  * Grava em assets/img/projects/live/<slug>.webp (+ <slug>-thumb.webp, só o topo) e anota no
  * JSON os caminhos ("snapshot", "snapshotThumb") e a data ("snapshotDate").
  *
@@ -26,11 +26,14 @@ const OUT_DIR = join(ROOT, 'assets/img/projects/live')
 
 const WIDTH = 1280
 const VIEWPORT_HEIGHT = 800
-// Páginas muito longas são cortadas aqui (WebP aceita até 16383px de altura)
-const MAX_HEIGHT = 9000
-const QUALITY = 72
+// Páginas longas são cortadas aqui: já dá um bom passeio no hover (6 telas)
+const MAX_HEIGHT = 4800
+// Largura gravada: o quadro tem no máximo ~930px. Com o corte acima a imagem fica em até
+// 960x3600 (~14 MB descompactada); com 1280x9000 eram 46 MB, e PC fraco engasgava
+const OUTPUT_WIDTH = 960
+const QUALITY = 50
 // Miniatura: só o topo da página, é o que aparece no quadro sem passar o mouse. O print
-// inteiro só é baixado no hover (desktop), pra celular não decodificar imagem de 9000px
+// longo só é baixado no hover (desktop). Altura em px da página, antes de reduzir
 const THUMB_HEIGHT = 1100
 
 const slugify = (name) => name
@@ -143,8 +146,8 @@ try {
 
         try {
             await capture(browser, project.site, Number(project.snapshotWait) || 0, png)
-            execFileSync('convert', [png, '-strip', '-quality', String(QUALITY), '-define', 'webp:method=6', join(OUT_DIR, `${slug}.webp`)])
-            execFileSync('convert', [png, '-crop', `${WIDTH}x${THUMB_HEIGHT}+0+0`, '+repage', '-strip', '-quality', String(QUALITY), '-define', 'webp:method=6', join(OUT_DIR, `${slug}-thumb.webp`)])
+            execFileSync('convert', [png, '-resize', `${OUTPUT_WIDTH}x`, '-strip', '-quality', String(QUALITY), '-define', 'webp:method=6', join(OUT_DIR, `${slug}.webp`)])
+            execFileSync('convert', [png, '-crop', `${WIDTH}x${THUMB_HEIGHT}+0+0`, '+repage', '-resize', `${OUTPUT_WIDTH}x`, '-strip', '-quality', String(QUALITY), '-define', 'webp:method=6', join(OUT_DIR, `${slug}-thumb.webp`)])
         } catch (error) {
             console.error(`  falhou, mantendo o print anterior (se houver): ${error.message.split('\n')[0]}`)
             continue
