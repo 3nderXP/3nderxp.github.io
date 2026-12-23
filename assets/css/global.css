@@ -1481,7 +1481,6 @@ p{
 
 .project-panel .panel-card {
     --accent: var(--cor-destaque);
-    --dim: 0;
     position: relative;
     width: 100%;
     height: 100%;
@@ -1497,15 +1496,19 @@ p{
 }
 
 /* Escurece o painel que fica por baixo enquanto o próximo entra */
-.project-panel .panel-card::after {
-    content: '';
+.project-panel .panel-dim {
     position: absolute;
     inset: 0;
     background: #05010f;
-    opacity: var(--dim);
+    opacity: 0;
     pointer-events: none;
     will-change: opacity;
     z-index: 5;
+}
+
+/* Coberto pelo próximo (assets/js/animations.js): continua no lugar, mas não é desenhado */
+.project-panel.is-buried {
+    visibility: hidden;
 }
 
 .project-panel .panel-bg {
@@ -1739,7 +1742,7 @@ p{
 
 /* Fallback quando nem a imagem salva existe */
 .project-panel .frame .frame-banner {
-    flex: 1;
+    height: 100%;
     display: grid;
     place-items: center;
     padding: 20px;
@@ -1766,18 +1769,27 @@ p{
 }
 
 /* No hover a captura "rola" até o fim, como se navegasse no site */
-.project-panel .frame .image {
+.project-panel .frame .shot {
     flex: 1;
-    width: 100%;
     min-height: 0;
+    overflow: hidden;
+    container-type: size;
+}
+
+/* Anda com transform (e não object-position) pra não repintar a print a cada quadro */
+.project-panel .frame .image {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 100%;
     object-fit: cover;
     object-position: top center;
     /* --pan: duração proporcional à altura do print (sections.js), velocidade parecida em todos */
-    transition: object-position var(--pan, 6s) ease-in-out;
+    transition: transform var(--pan, 6s) ease-in-out;
 }
 
 .project-panel:hover .frame .image {
-    object-position: bottom center;
+    transform: translateY(calc(100cqh - 100%));
 }
 .project-panel .panel-info {
     --glass-blur: 24px;
@@ -1883,7 +1895,6 @@ p{
 .project-panel .floater-inner {
     display: block;
     rotate: var(--r);
-    transform: translate3d(calc(var(--mx, 0) * var(--d) * -46px), calc(var(--my, 0) * var(--d) * -46px), 0);
     transition: transform .6s cubic-bezier(.2, .7, .3, 1);
 }
 

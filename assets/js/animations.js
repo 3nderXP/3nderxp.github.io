@@ -10,6 +10,8 @@ const canAnimate = () => enabled && !reduceMotion
 
 const PANEL_GAP = 24
 const DESKTOP = '(min-width: 854px)'
+/** Painel de projeto totalmente coberto pelo seguinte (o CSS esconde, os voxels pausam) */
+const BURIED = 'is-buried'
 
 /**
  * Onde o painel de projeto trava: logo abaixo da navbar já encolhida (ela encolhe ao rolar),
@@ -119,6 +121,7 @@ const projects = (container) => {
             const frame = panel.querySelector('.frame')
             const info = panel.querySelector('.panel-info')
             const number = panel.querySelector('.panel-number')
+            const dim = panel.querySelector('.panel-dim')
             const next = panels[index + 1]
 
             gsap.fromTo(frame,
@@ -163,16 +166,27 @@ const projects = (container) => {
                 pinSpacing: false,
             })
 
-            gsap.to(card, {
-                scale: .9,
-                '--dim': .7,
-                ease: 'none',
+            gsap.timeline({
+                defaults: { ease: 'none' },
                 scrollTrigger: { trigger: next, start: 'top bottom', end: pinned, scrub: true },
+            })
+                .to(card, { scale: .9 }, 0)
+                .to(dim, { opacity: .7 }, 0)
+
+            // O próximo cobriu este por inteiro: para de desenhar, senão a pilha pesa cada vez mais
+            ScrollTrigger.create({
+                trigger: next,
+                start: pinned,
+                onEnter: () => panel.classList.add(BURIED),
+                onLeaveBack: () => panel.classList.remove(BURIED),
             })
 
         })
 
-        return () => ScrollTrigger.removeEventListener('refreshInit', updatePanelSize)
+        return () => {
+            ScrollTrigger.removeEventListener('refreshInit', updatePanelSize)
+            panels.forEach(panel => panel.classList.remove(BURIED))
+        }
 
     })
 
@@ -204,22 +218,35 @@ const projects = (container) => {
 }
 
 /**
- * Parallax de mouse dos flutuantes: o container recebe --mx/--my (-1 a 1) e o CSS
- * desloca cada flutuante proporcional à profundidade. Só roda com a seção na tela.
+ * Parallax de mouse dos flutuantes: desloca cada um proporcional à profundidade (--d).
+ * O transform vai direto no elemento, e só nos painéis à vista: uma variável CSS no container
+ * é herdada, e o navegador recalculava o estilo de todos os projetos a cada movimento.
  */
 const floatersFollowMouse = (container) => {
 
     if(!window.matchMedia('(pointer: fine)').matches) return
 
-    let visible = false
+    const visible = new Set()
     let frame = null
     let pointer = { x: 0, y: 0 }
 
-    new IntersectionObserver(([entry]) => visible = entry.isIntersecting).observe(container)
+    const floaters = new Map([...container.querySelectorAll('.project-panel')].map(panel => [
+        panel,
+        [...panel.querySelectorAll('.floater')].map(floater => ({
+            element: floater.querySelector('.floater-inner'),
+            reach: (parseFloat(floater.style.getPropertyValue('--d')) || 0) * -46,
+        })),
+    ]))
+
+    const observer = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+        isIntersecting ? visible.add(target) : visible.delete(target)
+    }))
+
+    floaters.forEach((_, panel) => observer.observe(panel))
 
     window.addEventListener('mousemove', (event) => {
 
-        if(!visible) return
+        if(visible.size === 0) return
 
         pointer = { x: event.clientX / window.innerWidth * 2 - 1, y: event.clientY / window.innerHeight * 2 - 1 }
 
@@ -227,8 +254,16 @@ const floatersFollowMouse = (container) => {
 
         frame = requestAnimationFrame(() => {
             frame = null
-            container.style.setProperty('--mx', pointer.x.toFixed(3))
-            container.style.setProperty('--my', pointer.y.toFixed(3))
+
+            visible.forEach(panel => {
+
+                if(panel.classList.contains(BURIED)) return
+
+                floaters.get(panel).forEach(({ element, reach }) => {
+                    element.style.transform = `translate3d(${(pointer.x * reach).toFixed(1)}px, ${(pointer.y * reach).toFixed(1)}px, 0)`
+                })
+
+            })
         })
 
     }, { passive: true })

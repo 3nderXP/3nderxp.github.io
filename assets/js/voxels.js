@@ -31,6 +31,10 @@ const cssSize = (canvas) => {
     return sizes.get(canvas)
 
 }
+
+/** Canvas num projeto coberto pelo seguinte: está "na tela", mas ninguém vê */
+const isBuried = (canvas) => Boolean(canvas.closest('.is-buried'))
+
 const SHAPE_ORDER = ['tetra', 'octa', 'cube', 'icosa']
 
 const PALETTES = {
@@ -322,7 +326,7 @@ const mountLogo = (canvas) => {
 
     const tick = (now) => {
 
-        if(!gate(now)){
+        if(isBuried(canvas) || !gate(now)){
             frame = requestAnimationFrame(tick)
             return
         }
@@ -503,7 +507,7 @@ const mountSixSeven = (canvas) => {
 
     const tick = (now) => {
 
-        if(!gate(now)){
+        if(isBuried(canvas) || !gate(now)){
             frame = requestAnimationFrame(tick)
             return
         }
@@ -622,7 +626,7 @@ const mountBall = (canvas) => {
 
     const tick = (now) => {
 
-        if(!gate(now)){
+        if(isBuried(canvas) || !gate(now)){
             frame = requestAnimationFrame(tick)
             return
         }
@@ -900,7 +904,7 @@ const mountVoxel = (canvas) => {
 
     const tick = (now) => {
 
-        if(!gate(now)){
+        if(isBuried(canvas) || !gate(now)){
             frame = requestAnimationFrame(tick)
             return
         }

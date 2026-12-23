@@ -146,7 +146,7 @@ const renderProjects = async (container, projects, techs) => {
                    <canvas class="voxel voxel-orbit two" data-voxel="tetra" data-tone="pink" aria-hidden="true"></canvas>
                    <canvas class="voxel voxel-orbit three" data-voxel="octa" data-tone="cyan" aria-hidden="true"></canvas>
                </div>`
-            : `<img class="image" src="${escapeHTML(coverOf(project))}" alt="Captura de tela do projeto ${escapeHTML(project.name)}" data-site="${project.site ? escapeHTML(project.site) : ''}" data-snapshot="${project.snapshot ? escapeHTML(project.snapshot) : ''}" data-thumb="${project.snapshotThumb ? escapeHTML(project.snapshotThumb) : ''}" data-name="${escapeHTML(project.name)}" loading="lazy">`
+            : `<div class="shot"><img class="image" src="${escapeHTML(coverOf(project))}" alt="Captura de tela do projeto ${escapeHTML(project.name)}" data-site="${project.site ? escapeHTML(project.site) : ''}" data-snapshot="${project.snapshot ? escapeHTML(project.snapshot) : ''}" data-thumb="${project.snapshotThumb ? escapeHTML(project.snapshotThumb) : ''}" data-name="${escapeHTML(project.name)}" loading="lazy" decoding="async"></div>`
 
         const floaters = renderFloaters(index)
 
@@ -192,7 +192,10 @@ const renderProjects = async (container, projects, techs) => {
         // o mouse pra ver a página rolar. Celular e modo leve ficam só na miniatura.
         if(!canHover) return
 
-        image.closest('.project-panel')?.addEventListener('mouseenter', () => {
+        const panel = image.closest('.project-panel')
+        let intent = null
+
+        const loadFull = async () => {
 
             const full = image.dataset.snapshot
 
@@ -201,10 +204,19 @@ const renderProjects = async (container, projects, techs) => {
             image.dataset.fullLoaded = 'true'
 
             const loader = new Image()
-            loader.onload = () => image.src = full
             loader.src = full
 
-        })
+            // Troca só depois de decodificada, fora da thread principal. Se falhar, fica a miniatura
+            try {
+                await loader.decode()
+                image.src = full
+            } catch {}
+
+        }
+
+        // Espera o mouse parar no painel: rolando a página ele passa por cima de todos
+        panel?.addEventListener('mouseenter', () => intent = setTimeout(loadFull, 250))
+        panel?.addEventListener('mouseleave', () => clearTimeout(intent))
 
     })
 
