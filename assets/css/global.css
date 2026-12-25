@@ -179,7 +179,7 @@ body::after {
     opacity: .5;
 }
 
-h1, h2, .logo, .mini-title, .button {
+h1, h2, h3:is(.name, .title, .next-title), .sub-title, #footer :is(.title, .email), .logo, .mini-title, .button {
     font-family: var(--font-display);
 }
 
@@ -722,6 +722,7 @@ html:not(.music) :is(.ambient .bars i, .equalizer b) {
 }
 
 #content > section .sub-title{
+    line-height: normal;
     font-size: 18pt;
     font-weight: 300;
 }
@@ -4343,6 +4344,8 @@ html:not(.music) :is(.ambient .bars i, .equalizer b) {
 }
 
 #footer .columns .column .title{
+    font-size: 2em;
+    line-height: normal;
     font-weight: 600;
 }
 
@@ -4369,6 +4372,8 @@ html:not(.music) :is(.ambient .bars i, .equalizer b) {
 }
 
 #footer .columns .column .email-and-location .email{
+    font-size: 2em;
+    line-height: normal;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
