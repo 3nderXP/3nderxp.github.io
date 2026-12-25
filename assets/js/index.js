@@ -19,6 +19,7 @@ import Floor from './floor.js'
 import Ambient from './ambient.js'
 import ServicesTree from './services-tree.js'
 import Hints from './hints.js'
+import Analytics from './analytics.js'
 
 const elementsTypingEffects = document.querySelectorAll('.typing-effect')
 const menusHamburgueres = document.querySelectorAll('.menu-hamburguer')
@@ -52,6 +53,7 @@ projectsPromise.catch(() => {})
 skillsPromise.catch(() => {})
 
 SmoothScroll.mount()
+Analytics.mount()
 Terrain.mountTerrain(document.querySelector('[data-terrain]'))
 Floor.mount(document.querySelectorAll('.synth-bg .floor'))
 Voxels.mount(document.querySelectorAll('canvas.voxel'))
