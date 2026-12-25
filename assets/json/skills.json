@@ -147,6 +147,12 @@
                 "name": "Rust",
                 "icon": "devicon-rust-original",
                 "color": "#DEA584"
+            },
+            {
+                "key": "tauri",
+                "name": "Tauri",
+                "icon": "devicon-tauri-plain",
+                "color": "#FFC131"
             }
         ]
     },

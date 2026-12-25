@@ -65,6 +65,7 @@
         "stacks": [
             "go",
             "rust",
+            "tauri",
             "bash",
             "githubactions"
         ],
