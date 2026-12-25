@@ -135,6 +135,18 @@
                 "name": "SvelteKit",
                 "icon": "devicon-svelte-plain",
                 "color": "#FF3E00"
+            },
+            {
+                "key": "go",
+                "name": "Go",
+                "icon": "devicon-go-original-wordmark",
+                "color": "#00ADD8"
+            },
+            {
+                "key": "rust",
+                "name": "Rust",
+                "icon": "devicon-rust-original",
+                "color": "#DEA584"
             }
         ]
     },
@@ -152,7 +164,7 @@
                 "Containers com Docker",
                 "Proxy reverso com Nginx e Apache",
                 "CI/CD com GitHub Actions",
-                "CLIs e automações em Bash"
+                "CLIs em Go e automações em Bash"
             ]
         },
         "techs": [

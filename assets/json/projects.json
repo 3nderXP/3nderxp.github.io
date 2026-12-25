@@ -56,14 +56,17 @@
     },
     {
         "name": "Elo CLI",
-        "category": "CLI · Open source",
+        "category": "CLI + TUI · Open source",
         "accent": "#5fd35f",
-        "description": "Organiza mods, resource packs, shaders e configs do Minecraft em instâncias separadas, sem depender de launcher. Interativa quando você quer um guia, scriptável quando quer velocidade.",
+        "description": "Organiza mods, shaders, configs e mundos do Minecraft em instâncias separadas, sem depender de launcher. A v0.7, em release candidate, foi reescrita em Go: janelas no terminal com mouse, temas e modpacks do Modrinth. App desktop em Tauri a caminho.",
         "image": "./assets/img/projects/live/elo-cli.webp",
         "site": "https://elo-cli.netlify.app/",
         "link": "https://github.com/3nderXP/elo",
         "stacks": [
-            "bash"
+            "go",
+            "rust",
+            "bash",
+            "githubactions"
         ],
         "snapshotDate": "2026-12-23"
     },
