@@ -80,6 +80,8 @@ const hero = (header) => {
 
 /** Rolagem de cada projeto no palco, em alturas de tela */
 const SCENE_SCREENS = 1.15
+/** Tempo mínimo (s) pra atravessar um projeto girando a roda do mouse sem parar: quanto maior, mais calma a animação */
+const SCENE_SECONDS = 2.6
 /** O palco começa a animar um pouco antes de travar no topo (fração da tela) */
 const STAGE_LEAD = .55
 
@@ -321,6 +323,13 @@ const projects = (container) => {
             return start + (end - start) * (index + .62) / panels.length
         }))
 
+        // Roda do mouse: rolando rápido, as cenas passavam antes de dar pra ver a animação
+        SmoothScroll.setSpeedLimit(() => ({
+            start: timeline.scrollTrigger.start,
+            end: timeline.scrollTrigger.end,
+            speed: window.innerHeight * SCENE_SCREENS / SCENE_SECONDS,
+        }))
+
         const jump = (event) => {
 
             const button = event.target.closest('[data-scene]')
@@ -336,6 +345,7 @@ const projects = (container) => {
         return () => {
             ScrollTrigger.removeEventListener('refreshInit', reserveHeight)
             container.removeEventListener('click', jump)
+            SmoothScroll.setSpeedLimit(null)
             container.classList.remove('is-cinema')
             container.style.height = ''
             panels.forEach(panel => {

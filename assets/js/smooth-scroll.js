@@ -7,12 +7,47 @@
  * - Toque no celular continua nativo (só roda do mouse e trackpad ficam suaves).
  */
 
+/** Peso da roda do mouse e do trackpad: quanto menor, mais a página desliza depois de parar de rolar */
+const WHEEL_LERP = .05
+
+/** Links "#secao" e botões: mais direto, pra não demorar a chegar em seções distantes */
+const JUMP_LERP = .09
+
 let lenis = null
 
 /** Elementos presos na tela (cenas dos projetos): a posição deles vem de uma função, não do layout */
 const positions = new WeakMap()
 
 const setPosition = (element, position) => position ? positions.set(element, position) : positions.delete(element)
+
+/** Trecho da página com velocidade máxima na roda do mouse: () => ({ start, end, speed }), em px e px/s */
+let speedLimit = null
+
+const setSpeedLimit = (limit) => speedLimit = limit
+
+/**
+ * Segura a roda do mouse dentro do trecho limitado. O Lenis anda uma fração (lerp) da distância que
+ * falta a cada quadro, então limitar essa distância limita a velocidade. Girar devagar não muda nada;
+ * teclado, barra de rolagem e links também não passam por aqui.
+ */
+const holdWheel = (data) => {
+
+    if(!speedLimit || !lenis || !data.deltaY || data.event.type !== 'wheel') return
+
+    const { start, end, speed } = speedLimit()
+    const { animatedScroll: position, targetScroll: target } = lenis
+    const reach = speed / (WHEEL_LERP * 60)
+    const wanted = target + data.deltaY
+    let allowed = wanted
+
+    // Quem vem de fora embalado para no começo do trecho, em vez de atravessar
+    if(data.deltaY > 0 && position < end && wanted > start) allowed = Math.min(wanted, Math.max(position, start) + reach)
+    if(data.deltaY < 0 && position > start && wanted < end) allowed = Math.max(wanted, Math.min(position, end) - reach)
+
+    // Nunca zero: o Lenis ignora evento sem movimento, e aí o navegador rolaria por conta própria
+    data.deltaY = allowed - target || .01
+
+}
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -35,7 +70,7 @@ const to = (target, { immediate = false, offset } = {}) => {
         : target + extra
 
     if(lenis){
-        lenis.scrollTo(top, { immediate, force: true })
+        lenis.scrollTo(top, { immediate, force: true, lerp: JUMP_LERP })
         return
     }
 
@@ -50,9 +85,10 @@ const mount = () => {
     if(lenis || reduceMotion() || typeof window.Lenis !== 'function' || window.matchMedia('(pointer: coarse)').matches) return
 
     lenis = new window.Lenis({
-        lerp: .09,
+        lerp: WHEEL_LERP,
         wheelMultiplier: 1,
         smoothWheel: true,
+        virtualScroll: holdWheel,
     })
 
     if(window.gsap && window.ScrollTrigger){
@@ -90,5 +126,6 @@ export default {
     mount,
     to,
     setPosition,
+    setSpeedLimit,
     get lenis(){ return lenis },
 }
