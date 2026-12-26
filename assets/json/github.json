@@ -5,7 +5,7 @@
             "name": "elo",
             "description": "A terminal application for managing Minecraft addons with instances.",
             "url": "https://github.com/3nderXP/elo",
-            "homepage": "https://elo-cli.netlify.app/",
+            "homepage": "https://elomc.netlify.app/",
             "language": "Go",
             "languageColor": "#00ADD8",
             "topics": [
