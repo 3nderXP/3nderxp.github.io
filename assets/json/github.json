@@ -5,7 +5,7 @@
             "name": "elo",
             "description": "A terminal application for managing Minecraft addons with instances.",
             "url": "https://github.com/3nderXP/elo",
-            "homepage": "https://elomc.netlify.app/",
+            "homepage": "https://elomc.netlify.app",
             "language": "Go",
             "languageColor": "#00ADD8",
             "topics": [
@@ -14,13 +14,13 @@
                 "cli-tool",
                 "minecraft"
             ],
-            "stars": 7,
+            "stars": 8,
             "forks": 0,
-            "commits": 74,
-            "pushedAt": "2026-12-26T11:36:37Z",
+            "commits": 94,
+            "pushedAt": "2026-12-28T09:26:46Z",
             "pinned": true,
             "featured": true,
-            "score": 100.92
+            "score": 112.28
         },
         {
             "name": "3nderxp.github.io",
@@ -36,11 +36,11 @@
             ],
             "stars": 1,
             "forks": 0,
-            "commits": 91,
-            "pushedAt": "2026-12-26T11:38:08Z",
+            "commits": 93,
+            "pushedAt": "2026-12-26T11:40:06Z",
             "pinned": true,
             "featured": true,
-            "score": 42.09
+            "score": 42.22
         },
         {
             "name": "ddtank",
